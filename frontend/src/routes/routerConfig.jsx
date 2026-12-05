@@ -1,6 +1,9 @@
 import { createBrowserRouter } from 'react-router-dom'
 
-import AuthOnlyRoute from '@/routes/AuthOnlyRoute'
+import GuestRoute from '@/routes/GuestRoute'
+import { ROUTES } from '@/routes/paths'
+import ProtectedRoute from '@/routes/ProtectedRoute'
+
 import PublicLayout from '@/layouts/PublicLayout'
 import AuthLayout from '@/layouts/AuthLayout'
 
@@ -16,68 +19,46 @@ import VerifyEmailPage from '@/pages/auth/VerifyEmailPage'
 import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage'
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
 
+import AccountPage from '@/pages/user/AccountPage'
+
 import NotFoundPage from '@/pages/NotFoundPage'
 
 const router = createBrowserRouter([
   {
-    path: '/',
     element: <PublicLayout />,
     children: [
-      {
-        index: true,
-        element: <HomePage />,
-      },
-      {
-        path: 'events',
-        element: <EventsPage />,
-      },
-      {
-        path: 'events/:id',
-        element: <EventDetailPage />,
-      },
-      {
-        path: 'media',
-        element: <MediaPage />,
-      },
+      { path: ROUTES.HOME, element: <HomePage /> },
+      { path: ROUTES.EVENTS, element: <EventsPage /> },
+      { path: ROUTES.EVENT_DETAIL(), element: <EventDetailPage /> },
+      { path: ROUTES.MEDIA, element: <MediaPage /> },
+      // { path: ROUTES.ABOUT, element: <AboutPage /> },   // thêm khi làm xong
+      { path: '*', element: <NotFoundPage /> },           // 404 có header/footer
     ],
   },
   {
-    element: <AuthOnlyRoute />,
+    element: <GuestRoute />,
     children: [
       {
         element: <AuthLayout />,
         children: [
-          {
-            path: '/login',
-            element: <LoginPage />,
-          },
-          {
-            path: '/register',
-            element: <RegisterPage />,
-          },
-          {
-            path: '/check-email',
-            element: <CheckEmailPage />,
-          },
-          {
-            path: '/verify-email',
-            element: <VerifyEmailPage />,
-          },
-          {
-            path: '/forgot-password',
-            element: <ForgotPasswordPage />,
-          },
-          {
-            path: '/reset-password',
-            element: <ResetPasswordPage />,
-          },
+          { path: ROUTES.LOGIN, element: <LoginPage /> },
+          { path: ROUTES.REGISTER, element: <RegisterPage /> },
+          { path: ROUTES.CHECK_EMAIL, element: <CheckEmailPage /> },
+          { path: ROUTES.VERIFY_EMAIL, element: <VerifyEmailPage /> },
+          { path: ROUTES.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
+          { path: ROUTES.RESET_PASSWORD, element: <ResetPasswordPage /> },
         ],
       },
     ],
   },
   {
-    path: '*',
-    element: <NotFoundPage />,
+    element: <ProtectedRoute />,
+    children: [
+      {
+        element: <PublicLayout />,
+        children: [{ path: ROUTES.ACCOUNT, element: <AccountPage /> }],
+      },
+    ],
   },
 ])
 

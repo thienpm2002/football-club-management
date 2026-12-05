@@ -3,54 +3,45 @@ import api from '@/api/axios'
 const authService = {
   // Register
   async register(payload) {
-    const response = await api.post('/auth/register', payload)
-    return response
+    return await api.post('/auth/register', payload)
   },
 
   // Verify email
   async verifyEmail(token) {
-    const response = await api.post('/auth/verify-email', { token })
-    return response
+    return await api.post('/auth/verify-email', { token })
   },
 
   // Resend verification email
   async resendVerificationEmail(email) {
-    const response = await api.post('/auth/resend-verification', { email })
-    return response
+    return await api.post('/auth/resend-verification', { email })
   },
 
   // Login
   async login(payload) {
-    const response = await api.post('/auth/login', payload)
-    return response
+    return await api.post('/auth/login', payload)
   },
 
   // Logout current session
   async logout() {
-    const response = await api.post('/auth/logout')
-    return response
+    return await api.post('/auth/logout')
   },
 
   // Logout all sessions
   async logoutAll() {
-    const response = await api.post('/auth/logout-all')
-    return response
+    return await api.post('/auth/logout-all')
   },
 
   // Forgot password
   async forgotPassword(email) {
-    const response = await api.post('/auth/forgot-password', { email })
-    return response
+    return await api.post('/auth/forgot-password', { email })
   },
 
   // Reset password
   async resetPassword({ token, password }) {
-    const response = await api.post('/auth/reset-password', {
+    return await api.post('/auth/reset-password', {
       token,
       newPassword: password,
     })
-
-    return response
   },
 }
 

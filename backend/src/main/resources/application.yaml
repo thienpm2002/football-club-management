@@ -14,3 +14,83 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{requestId:-}] %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{requestId:-}] %logger{36} - %msg%n"
+
+storage:
+  provider: cloudinary
+
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+  api-key: ${CLOUDINARY_API_KEY:}
+  api-secret: ${CLOUDINARY_API_SECRET:}
+
+app:
+  security:
+    jwt:
+      access-token-expiration-minutes: 15
+
+    refresh-token:
+      expiration-days: 7
+      cookie-same-site: Lax
+      cookie-path: /api/v1/auth
+
+    session:
+      expiration-days: 7
+
+    email-verification:
+      expiration-minutes: 30
+      resend-cooldown-seconds: 60
+
+    password-reset:
+      expiration-minutes: 30
+      resend-cooldown-seconds: 60
+
+    rate-limit:
+      login:
+        ip-capacity: 20
+        ip-refill-tokens: 20
+        ip-refill-duration: 1m
+        email-capacity: 5
+        email-refill-tokens: 5
+        email-refill-duration: 15m
+
+      register:
+        ip-capacity: 5
+        ip-refill-tokens: 5
+        ip-refill-duration: 1h
+
+      forgot-password:
+        ip-capacity: 10
+        ip-refill-tokens: 10
+        ip-refill-duration: 1h
+        email-capacity: 3
+        email-refill-tokens: 3
+        email-refill-duration: 1h
+
+      resend-verification:
+        ip-capacity: 10
+        ip-refill-tokens: 10
+        ip-refill-duration: 1h
+        email-capacity: 3
+        email-refill-tokens: 3
+        email-refill-duration: 1h
+
+      verify-email:
+        ip-capacity: 20
+        ip-refill-tokens: 20
+        ip-refill-duration: 1m
+
+      reset-password:
+        ip-capacity: 20
+        ip-refill-tokens: 20
+        ip-refill-duration: 1m
+
+  bootstrap-admin:
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+    display-name: ${BOOTSTRAP_ADMIN_DISPLAY_NAME:System Admin}
+

@@ -1,0 +1,101 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/football_club
+    username: dev_user
+    password: ${DB_PASSWORD}
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_APP_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2s
+
+logging:
+  file:
+    name: logs/football-club.log
+
+  level:
+    root: INFO
+    com.thienpm.footballclub: DEBUG
+
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+      total-size-cap: 100MB
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      access-token-expiration-minutes: 15
+
+    refresh-token:
+      cookie-secure: false
+      expiration-days: 7
+
+    session:
+      expiration-days: 7
+
+    email-verification:
+      expiration-minutes: 30
+      resend-cooldown-seconds: 60
+      verification-url: http://localhost:5173/verify-email
+
+    password-reset:
+      expiration-minutes: 30
+      resend-cooldown-seconds: 60
+      reset-url: http://localhost:5173/reset-password
+
+    rate-limit:
+      login:
+        ip-capacity: 20
+        ip-refill-tokens: 20
+        ip-refill-duration: 1m
+        email-capacity: 5
+        email-refill-tokens: 5
+        email-refill-duration: 15m
+
+      register:
+        ip-capacity: 5
+        ip-refill-tokens: 5
+        ip-refill-duration: 1h
+
+      forgot-password:
+        ip-capacity: 10
+        ip-refill-tokens: 10
+        ip-refill-duration: 1h
+        email-capacity: 3
+        email-refill-tokens: 3
+        email-refill-duration: 1h
+
+      resend-verification:
+        ip-capacity: 10
+        ip-refill-tokens: 10
+        ip-refill-duration: 1h
+        email-capacity: 3
+        email-refill-tokens: 3
+        email-refill-duration: 1h
+
+      verify-email:
+        ip-capacity: 20
+        ip-refill-tokens: 20
+        ip-refill-duration: 1m
+
+      reset-password:
+        ip-capacity: 20
+        ip-refill-tokens: 20
+        ip-refill-duration: 1m

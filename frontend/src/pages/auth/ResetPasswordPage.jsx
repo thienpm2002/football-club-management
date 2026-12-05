@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   AlertCircle,
   CheckCircle2,
-  Eye,
-  EyeOff,
+  LoaderCircle,
   LockKeyhole,
   ShieldCheck,
 } from 'lucide-react'
@@ -14,6 +13,17 @@ import {
 import { resetPasswordSchema } from '@/schemas/auth.schema'
 
 import authService from '@/services/auth.service'
+import { ROUTES } from '@/routes/paths'
+
+import { Button } from '@/components/ui/button'
+import Alert from '@/components/shared/Alert'
+import PasswordField from '@/components/shared/PasswordField'
+import AuthCard from '@/components/auth/AuthCard'
+import AuthLink from '@/components/auth/AuthLink'
+import AuthLinkButton from '@/components/auth/AuthLinkButton'
+import AuthStatus from '@/components/auth/AuthStatus'
+import AuthSwitch from '@/components/auth/AuthSwitch'
+import PasswordStrength from '@/components/auth/PasswordStrength'
 
 function ResetPasswordPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -21,8 +31,6 @@ function ResetPasswordPage() {
 
   const [status, setStatus] = useState(token ? 'form' : 'invalid-token')
   const [submitError, setSubmitError] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   const {
     register,
@@ -41,22 +49,6 @@ function ResetPasswordPage() {
   })
 
   const password = watch('password', '')
-
-  // Password strength is informational only.
-  const strengthScore = [
-    password.length >= 8,
-    password.length >= 12,
-    /[A-Z]/.test(password),
-    /[0-9!@#$%^&*(),.?":{}|<>]/.test(password),
-  ].filter(Boolean).length
-
-  const strengthLabels = [
-    'Chưa đủ mạnh',
-    'Yếu',
-    'Trung bình',
-    'Khá mạnh',
-    'Mạnh',
-  ]
 
   async function onSubmit(data) {
     if (!token) {
@@ -130,44 +122,22 @@ function ResetPasswordPage() {
     }
   }
 
-  const inputClass = (hasError) =>
-    `w-full rounded-lg border bg-white px-4 py-3 text-sm text-[#172b20] outline-none transition-colors placeholder:text-gray-400 focus:ring-2 ${
-      hasError
-        ? 'border-red-400 focus:border-red-400 focus:ring-red-100'
-        : 'border-gray-200 focus:border-[#004c22] focus:ring-[#004c22]/10'
-    }`
-
   // ========================
   // Success State
   // ========================
 
   if (status === 'success') {
     return (
-      <div className="mx-auto w-full max-w-md">
-        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-green-50">
-            <CheckCircle2 className="h-9 w-9 text-[#16803d]" />
-          </div>
-
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-[#172b20]">
-              Đổi mật khẩu thành công!
-            </h1>
-
-            <p className="mt-3 text-sm leading-6 text-gray-500">
-              Mật khẩu của bạn đã được cập nhật. Hãy sử dụng mật khẩu mới để
-              đăng nhập vào tài khoản.
-            </p>
-          </div>
-
-          <Link
-            to="/login"
-            className="mt-7 flex w-full items-center justify-center rounded-lg bg-[#004c22] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#003b1a]"
-          >
-            Đăng nhập ngay
-          </Link>
-        </div>
-      </div>
+      <AuthCard>
+        <AuthStatus
+          icon={CheckCircle2}
+          tone="success"
+          title="Đổi mật khẩu thành công!"
+          description="Mật khẩu của bạn đã được cập nhật. Hãy sử dụng mật khẩu mới để đăng nhập vào tài khoản."
+        >
+          <AuthLinkButton to={ROUTES.LOGIN}>Đăng nhập ngay</AuthLinkButton>
+        </AuthStatus>
+      </AuthCard>
     )
   }
 
@@ -177,44 +147,30 @@ function ResetPasswordPage() {
 
   if (status === 'invalid-token' || status === 'expired-token') {
     return (
-      <div className="mx-auto w-full max-w-md">
-        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-amber-50">
-            <AlertCircle className="h-9 w-9 text-amber-500" />
-          </div>
-
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-[#172b20]">
-              {status === 'expired-token'
-                ? 'Liên kết đã hết hạn'
-                : 'Liên kết không hợp lệ'}
-            </h1>
-
-            <p className="mt-3 text-sm leading-6 text-gray-500">
-              {status === 'expired-token'
-                ? 'Liên kết đặt lại mật khẩu đã hết hạn. Vui lòng yêu cầu một liên kết mới để tiếp tục.'
-                : 'Liên kết đặt lại mật khẩu không hợp lệ, đã được sử dụng hoặc không còn hiệu lực. Vui lòng yêu cầu một liên kết mới.'}
+      <AuthCard>
+        <AuthStatus
+          icon={AlertCircle}
+          tone="warning"
+          title={
+            status === 'expired-token'
+              ? 'Liên kết đã hết hạn'
+              : 'Liên kết không hợp lệ'
+          }
+          description={
+            status === 'expired-token'
+              ? 'Liên kết đặt lại mật khẩu đã hết hạn. Vui lòng yêu cầu một liên kết mới để tiếp tục.'
+              : 'Liên kết đặt lại mật khẩu không hợp lệ, đã được sử dụng hoặc không còn hiệu lực. Vui lòng yêu cầu một liên kết mới.'
+          }
+          footer={
+            <p className="text-body-sm text-on-surface-variant">
+              Quay lại{' '}
+              <AuthLink to={ROUTES.LOGIN}>đăng nhập</AuthLink>
             </p>
-          </div>
-
-          <Link
-            to="/forgot-password"
-            className="mt-7 flex w-full items-center justify-center rounded-lg bg-[#004c22] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#003b1a]"
-          >
-            Yêu cầu liên kết mới
-          </Link>
-
-          <p className="mt-5 text-center text-sm text-gray-500">
-            Quay lại{' '}
-            <Link
-              to="/login"
-              className="font-semibold text-[#4059aa] hover:underline"
-            >
-              đăng nhập
-            </Link>
-          </p>
-        </div>
-      </div>
+          }
+        >
+          <AuthLinkButton to={ROUTES.FORGOT_PASSWORD}>Yêu cầu liên kết mới</AuthLinkButton>
+        </AuthStatus>
+      </AuthCard>
     )
   }
 
@@ -223,201 +179,63 @@ function ResetPasswordPage() {
   // ========================
 
   return (
-    <div className="mx-auto w-full max-w-md">
-      <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-50">
-            <LockKeyhole className="h-7 w-7 text-[#004c22]" />
-          </div>
-
-          <h1 className="text-2xl font-bold text-[#172b20]">
-            Đặt lại mật khẩu
-          </h1>
-
-          <p className="mt-2 text-sm leading-6 text-gray-500">
-            Tạo mật khẩu mới cho tài khoản của bạn. Hãy chọn mật khẩu mà bạn
-            chưa sử dụng trước đây.
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          {/* New Password */}
+    <AuthCard>
+      <AuthStatus
+        icon={LockKeyhole}
+        title="Đặt lại mật khẩu"
+        description="Tạo mật khẩu mới cho tài khoản của bạn. Hãy chọn mật khẩu mà bạn chưa sử dụng trước đây."
+      >
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5 text-left">
           <div>
-            <label
-              htmlFor="password"
-              className="mb-2 block text-sm font-semibold text-[#172b20]"
-            >
-              Mật khẩu mới
-            </label>
+            <PasswordField
+              id="password"
+              label="Mật khẩu mới"
+              autoComplete="new-password"
+              placeholder="Nhập mật khẩu mới"
+              disabled={isSubmitting}
+              helper="Mật khẩu phải có ít nhất 8 ký tự."
+              showLabel="Hiển thị mật khẩu"
+              error={errors.password?.message}
+              {...register('password')}
+            />
 
-            <div className="relative">
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                placeholder="Nhập mật khẩu mới"
-                disabled={isSubmitting}
-                aria-invalid={!!errors.password}
-                aria-describedby={
-                  errors.password ? 'password-error' : 'password-hint'
-                }
-                className={`${inputClass(!!errors.password)} pr-12`}
-                {...register('password')}
-              />
-
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                disabled={isSubmitting}
-                aria-label={
-                  showPassword ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu'
-                }
-                className="absolute inset-y-0 right-0 flex items-center px-4 text-gray-400 transition-colors hover:text-gray-600"
-              >
-                {showPassword ? (
-                  <EyeOff className="h-5 w-5" />
-                ) : (
-                  <Eye className="h-5 w-5" />
-                )}
-              </button>
-            </div>
-
-            {errors.password ? (
-              <p id="password-error" className="mt-1.5 text-xs text-red-500">
-                {errors.password.message}
-              </p>
-            ) : (
-              <p id="password-hint" className="mt-1.5 text-xs text-gray-400">
-                Mật khẩu phải có ít nhất 8 ký tự.
-              </p>
-            )}
-
-            {/* Password Strength */}
-            {password.length > 0 && (
-              <div className="mt-3">
-                <div className="flex gap-1.5">
-                  {[1, 2, 3, 4].map((item) => (
-                    <div
-                      key={item}
-                      className={`h-1.5 flex-1 rounded-full ${
-                        strengthScore >= item
-                          ? strengthScore <= 1
-                            ? 'bg-red-400'
-                            : strengthScore === 2
-                              ? 'bg-amber-400'
-                              : strengthScore === 3
-                                ? 'bg-lime-500'
-                                : 'bg-green-500'
-                          : 'bg-gray-100'
-                      }`}
-                    />
-                  ))}
-                </div>
-
-                <p className="mt-1.5 text-right text-xs text-gray-400">
-                  {strengthLabels[strengthScore]}
-                </p>
-              </div>
-            )}
+            <PasswordStrength password={password} />
           </div>
 
-          {/* Confirm Password */}
-          <div className="mt-5">
-            <label
-              htmlFor="confirmPassword"
-              className="mb-2 block text-sm font-semibold text-[#172b20]"
-            >
-              Xác nhận mật khẩu mới
-            </label>
-
-            <div className="relative">
-              <input
-                id="confirmPassword"
-                type={showConfirmPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                placeholder="Nhập lại mật khẩu mới"
-                disabled={isSubmitting}
-                aria-invalid={!!errors.confirmPassword}
-                aria-describedby={
-                  errors.confirmPassword ? 'confirm-password-error' : undefined
-                }
-                className={`${inputClass(!!errors.confirmPassword)} pr-12`}
-                {...register('confirmPassword')}
-              />
-
-              <button
-                type="button"
-                onClick={() =>
-                  setShowConfirmPassword((prev) => !prev)
-                }
-                disabled={isSubmitting}
-                aria-label={
-                  showConfirmPassword
-                    ? 'Ẩn mật khẩu xác nhận'
-                    : 'Hiển thị mật khẩu xác nhận'
-                }
-                className="absolute inset-y-0 right-0 flex items-center px-4 text-gray-400 transition-colors hover:text-gray-600"
-              >
-                {showConfirmPassword ? (
-                  <EyeOff className="h-5 w-5" />
-                ) : (
-                  <Eye className="h-5 w-5" />
-                )}
-              </button>
-            </div>
-
-            {errors.confirmPassword && (
-              <p
-                id="confirm-password-error"
-                className="mt-1.5 text-xs text-red-500"
-              >
-                {errors.confirmPassword.message}
-              </p>
-            )}
-          </div>
+          <PasswordField
+            id="confirmPassword"
+            label="Xác nhận mật khẩu mới"
+            autoComplete="new-password"
+            placeholder="Nhập lại mật khẩu mới"
+            disabled={isSubmitting}
+            showLabel="Hiển thị mật khẩu xác nhận"
+            hideLabel="Ẩn mật khẩu xác nhận"
+            error={errors.confirmPassword?.message}
+            {...register('confirmPassword')}
+          />
 
           {/* API Error */}
-          {submitError && (
-            <div
-              role="alert"
-              className="mt-5 flex gap-2 rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-600"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <p>{submitError}</p>
-            </div>
-          )}
+          {submitError && <Alert showIcon>{submitError}</Alert>}
 
           {/* Submit */}
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="cursor-pointer mt-7 flex w-full items-center justify-center gap-2 rounded-lg bg-[#004c22] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#003b1a] disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          <Button type="submit" size="cta" className="w-full" disabled={isSubmitting}>
             {isSubmitting ? (
               <>
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                <LoaderCircle className="animate-spin" />
                 Đang cập nhật...
               </>
             ) : (
               <>
-                <ShieldCheck className="h-4 w-4" />
+                <ShieldCheck />
                 Đặt lại mật khẩu
               </>
             )}
-          </button>
+          </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-gray-500">
-          Bạn nhớ lại mật khẩu rồi?{' '}
-          <Link
-            to="/login"
-            className="font-semibold text-[#4059aa] hover:underline"
-          >
-            Đăng nhập
-          </Link>
-        </p>
-      </div>
-    </div>
+        <AuthSwitch text="Bạn nhớ lại mật khẩu rồi?" linkText="Đăng nhập" to={ROUTES.LOGIN} />
+      </AuthStatus>
+    </AuthCard>
   )
 }
 
