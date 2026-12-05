@@ -3,3 +3,44 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_APP_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+
+logging:
+  level:
+    root: INFO
+    com.thienpm.footballclub: INFO
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+
+    refresh-token:
+      cookie-secure: true
+
+    email-verification:
+      verification-url: ${FRONTEND_URL}/verify-email
+
+    password-reset:
+      reset-url: ${FRONTEND_URL}/reset-password
+
+  bootstrap-admin:
+    enabled: false

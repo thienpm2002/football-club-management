@@ -35,10 +35,11 @@ export const registerSchema = z
       .email('Email không hợp lệ'),
 
     phone: z
-      .string()
-      .trim()
-      .max(20, 'Số điện thoại không hợp lệ')
-      .optional(),
+    .string()
+    .trim()
+    .max(20, 'Số điện thoại không hợp lệ')
+    .regex(/^[0-9+\-().\s]*$/, 'Số điện thoại không hợp lệ')
+    .optional(),
 
     password: z
       .string()
