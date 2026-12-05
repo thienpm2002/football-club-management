@@ -4,24 +4,24 @@ import GuestRoute from '@/routes/GuestRoute'
 import { ROUTES } from '@/routes/paths'
 import ProtectedRoute from '@/routes/ProtectedRoute'
 
-import PublicLayout from '@/layouts/PublicLayout'
-import AuthLayout from '@/layouts/AuthLayout'
+import PublicLayout from '@/shared/layouts/PublicLayout'
+import AuthLayout from '@/features/auth/layouts/AuthLayout'
 
-import HomePage from '@/pages/public/HomePage'
-import EventsPage from '@/pages/public/EventsPage'
-import EventDetailPage from '@/pages/public/EventDetailPage'
-import MediaPage from '@/pages/public/MediaPage'
+import HomePage from '@/features/home/pages/HomePage'
+import EventsPage from '@/features/event/pages/EventsPage'
+import EventDetailPage from '@/features/event/pages/EventDetailPage'
+import MediaPage from '@/features/media/pages/MediaPage'
 
-import LoginPage from '@/pages/auth/LoginPage'
-import RegisterPage from '@/pages/auth/RegisterPage'
-import CheckEmailPage from '@/pages/auth/CheckEmailPage'
-import VerifyEmailPage from '@/pages/auth/VerifyEmailPage'
-import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage'
-import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
+import LoginPage from '@/features/auth/pages/LoginPage'
+import RegisterPage from '@/features/auth/pages/RegisterPage'
+import CheckEmailPage from '@/features/auth/pages/CheckEmailPage'
+import VerifyEmailPage from '@/features/auth/pages/VerifyEmailPage'
+import ForgotPasswordPage from '@/features/auth/pages/ForgotPasswordPage'
+import ResetPasswordPage from '@/features/auth/pages/ResetPasswordPage'
 
-import AccountPage from '@/pages/user/AccountPage'
+import AccountPage from '@/features/user/pages/AccountPage'
 
-import NotFoundPage from '@/pages/NotFoundPage'
+import NotFoundPage from '@/shared/pages/NotFoundPage'
 
 const router = createBrowserRouter([
   {
@@ -35,6 +35,7 @@ const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },           // 404 có header/footer
     ],
   },
+
   {
     element: <GuestRoute />,
     children: [
@@ -51,6 +52,7 @@ const router = createBrowserRouter([
       },
     ],
   },
+  
   {
     element: <ProtectedRoute />,
     children: [

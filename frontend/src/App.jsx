@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
 
 import AppRouter from '@/routes/AppRouter'
-import useAuthStore from '@/stores/auth.store'
-import AppLoading from '@/components/shared/AppLoading'
-import Toaster from '@/components/shared/Toaster'
+import useAuthStore from '@/features/auth/stores/auth.store'
+import AppLoading from '@/shared/components/common/AppLoading'
+import Toaster from '@/shared/components/common/Toaster'
 
-import { initializeAuth } from '@/services/auth-session.service'
+import { initializeAuth } from '@/features/auth/services/auth-session.service'
 
 function App() {
 
