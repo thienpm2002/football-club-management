@@ -1,4 +1,4 @@
-import useAuthStore from '@/stores/auth.store'
+import useAuthStore from '@/features/auth/stores/auth.store'
 
 let refreshPromise = null
 let csrfPromise = null
