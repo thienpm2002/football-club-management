@@ -1,4 +1,3 @@
-
 package com.thienpm.footballclub.user.dto;
 
 import java.time.LocalDateTime;

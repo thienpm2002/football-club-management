@@ -32,10 +32,9 @@ const userService = {
     return data.avatarUrl;
   },
 
-  // TODO: await api.delete('/users/me/avatar')
   async removeAvatar() {
-    await wait()
-    return { avatarUrl: null }
+    const { data } = await api.delete('/users/me/avatar');
+    return data.avatarUrl;
   },
 
   async changePassword(payload) {

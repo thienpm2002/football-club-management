@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 import { CalendarDays, Clock, MapPin, ArrowRight } from 'lucide-react'
 
 import EventStatusBadge from '@/features/event/components/EventStatusBadge'
-import { EVENT_CATEGORY, formatEventDate, formatEventTime, getStatusGroup } from '@/features/event/lib/events'
+import { EVENT_CATEGORY, formatEventDate, getStatusGroup } from '@/features/event/lib/events'
 import { ROUTES } from '@/routes/paths'
-import { cn } from '@/shared/lib/utils'
+import { cn, formatEventTime } from '@/shared/lib/utils'
 
 // event: { id, category, status, title, summary?, description, startAt, location, tag, image, imageAlt }
 // Dùng ở HomePage và EventsPage. Cả thẻ bấm được (link "Xem chi tiết" phủ toàn bộ thẻ).

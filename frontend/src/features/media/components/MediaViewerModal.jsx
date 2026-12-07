@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom'
 import { CalendarDays, ChevronLeft, ChevronRight, CircleUserRound, X } from 'lucide-react'
 
 import CommentForm from '@/features/media/components/CommentForm'
-import { formatShortDate } from '@/features/event/lib/events'
-import { formatRelativeTime } from '@/features/media/lib/media'
+import { formatShortDate, formatRelativeTime } from '@/shared/lib/utils'
 import { ROUTES } from '@/routes/paths'
 
 function ViewerBody({ item, eventTitle, position, canComment, onAddComment, onPrev, onNext }) {

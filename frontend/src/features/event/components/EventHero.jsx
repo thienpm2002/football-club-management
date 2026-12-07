@@ -1,7 +1,8 @@
 import { CalendarDays, MapPin, Users } from 'lucide-react'
 
 import EventStatusBadge from '@/features/event/components/EventStatusBadge'
-import { EVENT_CATEGORY, formatEventDate, formatEventTime } from '@/features/event/lib/events'
+import { EVENT_CATEGORY, formatEventDate } from '@/features/event/lib/events'
+import { formatEventTime } from '@/shared/lib/utils'
 import { SITE } from '@/shared/lib/constants'
 
 function MetaItem({ icon: MetaIcon, label, children }) {

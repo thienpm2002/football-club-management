@@ -110,15 +110,28 @@ public class UserController {
         return ApiResponse.success("Cập nhật avatar thành công", response);
     }
 
+    @DeleteMapping("/me/avatar")
+    public ApiResponse<AvatarResponse> removeAvatar(
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        Long userId = Long.valueOf(Objects.requireNonNull(jwt.getSubject()));
+
+        AvatarResponse response = userAvatarService.removeAvatar(userId);
+
+        return ApiResponse.success("Gỡ avatar thành công", response);
+    }
+
+
+    // ==================== Admin ====================
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<PaginatedData<UserSummaryResponse>>>
     getUsers(
-            @Valid @ModelAttribute PaginationRequest paginationRequest
+            @Valid @ModelAttribute UserFilterRequest request
     ) {
 
-        Page<UserSummaryResponse> userPage = userService.getUsers(paginationRequest);
+        Page<UserSummaryResponse> userPage = userService.getUsers(request);
 
         PaginationMetadata pagination = new PaginationMetadata(
                 userPage.getNumber(),
@@ -158,7 +171,9 @@ public class UserController {
             @PathVariable
             @Positive(message = "ID người dùng phải là số nguyên dương.")
             Long userId,
+
             @Valid @RequestBody UpdateUserRoleRequest request,
+
             @AuthenticationPrincipal Jwt jwt
     ) {
         Long adminId = Long.valueOf(Objects.requireNonNull(jwt.getSubject()));
@@ -180,8 +195,7 @@ public class UserController {
             @Positive(message = "ID người dùng phải là số nguyên dương.")
             Long userId,
 
-            @Valid @RequestBody
-            UpdateUserStatusRequest request,
+            @Valid @RequestBody UpdateUserStatusRequest request,
 
             @AuthenticationPrincipal Jwt jwt
     ) {

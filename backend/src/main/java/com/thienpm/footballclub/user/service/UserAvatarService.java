@@ -81,4 +81,28 @@ public class UserAvatarService {
 
         return new AvatarResponse(avatarUrlResolver.resolve(user));
     }
+
+    @Transactional
+    public AvatarResponse removeAvatar(Long userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(BusinessErrorCode.RESOURCE_NOT_FOUND));
+
+        String key = user.getAvatarStorageKey();
+        user.setAvatarStorageKey(null);
+
+        // Chỉ gỡ avatar cũ SAU KHI transaction commit thành công
+        if (key != null) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    storage.delete(key, MediaKind.IMAGE);
+                }
+            });
+        }
+
+        log.info("User avatar updated. userId={}", userId);
+
+        return new AvatarResponse(avatarUrlResolver.resolve(user));
+    }
 }

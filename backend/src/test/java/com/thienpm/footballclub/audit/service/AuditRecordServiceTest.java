@@ -25,6 +25,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.time.LocalDate;
+import java.util.Set;
+
+import static org.mockito.ArgumentMatchers.nullable;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -106,8 +110,15 @@ class AuditRecordServiceTest {
                 1
         );
 
-        when(auditRecordRepository.findAllWithActor(any(Pageable.class)))
-                .thenReturn(auditPage);
+        when(auditRecordRepository.findAllWithFilters(
+                nullable(String.class),
+                nullable(AuditAction.class),
+                eq(AuditTargetType.USER),
+                nullable(Long.class),
+                nullable(LocalDateTime.class),
+                nullable(LocalDateTime.class),
+                any(Pageable.class)
+        )).thenReturn(auditPage);
 
         when(userRepository.findAllById(anySet()))
                 .thenReturn(List.of(target));
@@ -134,6 +145,16 @@ class AuditRecordServiceTest {
         assertNotNull(response.target());
         assertEquals(2L, response.target().id());
         assertEquals("Target User", response.target().displayName());
+
+        verify(auditRecordRepository).findAllWithFilters(
+                isNull(),
+                isNull(),
+                eq(AuditTargetType.USER),
+                isNull(),
+                isNull(),
+                isNull(),
+                any(Pageable.class)
+        );
 
         verify(userRepository).findAllById(anySet());
     }
@@ -229,6 +250,63 @@ class AuditRecordServiceTest {
         );
 
         verify(userRepository).findById(999L);
+    }
+
+    @Test
+    void getAuditRecords_shouldPassFiltersToRepository() {
+        AuditRecordPaginationRequest request =
+                new AuditRecordPaginationRequest();
+
+        request.setKeyword("  admin@example.com  ");
+        request.setAction(AuditAction.USER_ROLE_CHANGED);
+        request.setTargetId(2L);
+        request.setFromDate(LocalDate.of(2026, 12, 1));
+        request.setToDate(LocalDate.of(2026, 12, 6));
+
+        when(auditRecordRepository.findAllWithFilters(
+                anyString(),
+                eq(AuditAction.USER_ROLE_CHANGED),
+                eq(AuditTargetType.USER),
+                eq(2L),
+                any(LocalDateTime.class),
+                any(LocalDateTime.class),
+                any(Pageable.class)
+        )).thenReturn(Page.empty());
+
+        Page<AuditRecordResponse> result =
+                auditRecordService.getAuditRecords(request);
+
+        assertTrue(result.isEmpty());
+
+        ArgumentCaptor<LocalDateTime> fromDateCaptor =
+                ArgumentCaptor.forClass(LocalDateTime.class);
+
+        ArgumentCaptor<LocalDateTime> toDateCaptor =
+                ArgumentCaptor.forClass(LocalDateTime.class);
+
+        verify(auditRecordRepository).findAllWithFilters(
+                eq("admin@example.com"),
+                eq(AuditAction.USER_ROLE_CHANGED),
+                eq(AuditTargetType.USER),
+                eq(2L),
+                fromDateCaptor.capture(),
+                toDateCaptor.capture(),
+                any(Pageable.class)
+        );
+
+        assertEquals(
+                LocalDateTime.of(2026, 12, 1, 0, 0),
+                fromDateCaptor.getValue()
+        );
+
+        assertEquals(
+                LocalDateTime.of(2026, 12, 7, 0, 0),
+                toDateCaptor.getValue()
+        );
+
+        verify(userRepository).findAllById(
+                argThat((Set<Long> ids) -> ids.isEmpty())
+        );
     }
 
     // --------------------------------------------------

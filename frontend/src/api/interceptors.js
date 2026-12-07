@@ -90,7 +90,9 @@ export function setupInterceptors(api) {
 
     const accessToken = useAuthStore.getState().accessToken
 
-    if (accessToken) {
+    // Không gửi access token trong các request thuộc Auth.
+    // Đặc biệt refresh phải hoạt động kể cả khi access token đã hết hạn.
+    if (accessToken && !isAuthEndpoint(url)) {
       config.headers.Authorization = `Bearer ${accessToken}`
     }
 
@@ -131,20 +133,21 @@ export function setupInterceptors(api) {
       }
 
       originalRequest._retry = true
-
+      let accessToken
+      
       try {
-        const accessToken = await refreshAccessToken(api)
-
-        originalRequest.headers.Authorization =
-          `Bearer ${accessToken}`
-
-        // Gửi lại request ban đầu
-        return api(originalRequest)
+        accessToken = await refreshAccessToken(api)
       } catch (refreshError) {
         useAuthStore.getState().clearAuth()
 
         return Promise.reject(refreshError)
       }
+
+      originalRequest.headers.Authorization = `Bearer ${accessToken}`
+
+      // Gửi lại request ban đầu.
+      // Lỗi của request này không được xem là lỗi refresh.
+      return api(originalRequest)
     },
   )
 }

@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Menu } from '@base-ui/react/menu'
-import { ChevronDown, LogOut, UserRound } from 'lucide-react'
+import { ChevronDown, LayoutDashboard, LogOut, UserRound, House } from 'lucide-react'
 
 import UserAvatar from '@/shared/components/common/UserAvatar'
 import useLogout from '@/features/auth/hooks/useLogout'
@@ -10,6 +10,17 @@ import useAuthStore from '@/features/auth/stores/auth.store'
 const itemClass =
   'flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-body-md font-medium text-on-surface outline-none transition-colors data-highlighted:bg-surface-container-low data-highlighted:text-primary'
 
+const managementItem = {
+  ADMIN: {
+    label: 'Trang quản trị',
+    path: ROUTES.ADMIN_DASHBOARD,
+  },
+  CLUB_MANAGER: {
+    label: 'Quản lý CLB',
+    path: ROUTES.MANAGER_CLUB_DASHBOARD,
+  },
+}
+ 
 // Avatar + tên; bấm vào mở menu: thông tin cá nhân, cài đặt, đăng xuất.
 // Tên chỉ hiện từ màn hình xl để header không bị chật.
 function UserMenu() {
@@ -18,6 +29,20 @@ function UserMenu() {
 
   const name = user?.displayName ?? 'Thành viên'
   const avatarSrc = user?.avatarUrl ?? user?.avatar
+
+  const location = useLocation()
+
+  const isAdminPage =
+    location.pathname === ROUTES.ADMIN ||
+    location.pathname.startsWith(`${ROUTES.ADMIN}/`)
+
+  const isManagerPage =
+    location.pathname === ROUTES.MANAGER_CLUB ||
+    location.pathname.startsWith(`${ROUTES.MANAGER_CLUB}/`)
+
+  const isManagementPage = isAdminPage || isManagerPage
+
+  const managementLink = managementItem[user?.role] 
 
   return (
     <Menu.Root>
@@ -50,6 +75,28 @@ function UserMenu() {
               <UserRound size={18} className="text-outline" />
               Thông tin cá nhân
             </Menu.LinkItem>
+
+            {isManagementPage ? (
+              <Menu.LinkItem
+                closeOnClick
+                render={<Link to={ROUTES.HOME} />}
+                className={itemClass}
+              >
+                <House size={18} className="text-outline" />
+                Về trang chủ CLB
+              </Menu.LinkItem>
+            ) : (
+              managementLink && (
+                <Menu.LinkItem
+                  closeOnClick
+                  render={<Link to={managementLink.path} />}
+                  className={itemClass}
+                >
+                  <LayoutDashboard size={18} className="text-outline" />
+                  {managementLink.label}
+                </Menu.LinkItem>
+              )
+            )}
 
             <Menu.Separator className="my-1 h-px bg-surface-dim/50" />
 

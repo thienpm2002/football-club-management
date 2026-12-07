@@ -10,9 +10,7 @@ import com.thienpm.footballclub.membership.entity.Membership;
 import com.thienpm.footballclub.membership.enums.MembershipStatus;
 import com.thienpm.footballclub.membership.repository.MembershipRepository;
 import com.thienpm.footballclub.storage.StorageService;
-import com.thienpm.footballclub.user.dto.ChangePasswordRequest;
-import com.thienpm.footballclub.user.dto.UpdateUserRoleRequest;
-import com.thienpm.footballclub.user.dto.UpdateUserStatusRequest;
+import com.thienpm.footballclub.user.dto.*;
 import com.thienpm.footballclub.user.entity.Role;
 import com.thienpm.footballclub.user.entity.User;
 import com.thienpm.footballclub.user.enums.AccountStatus;
@@ -25,8 +23,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -213,6 +217,40 @@ class UserServiceTest {
                 2L,
                 SessionRevokeReason.PASSWORD_CHANGED
         );
+    }
+
+    // =========================================================
+    // getUsers()
+    // =========================================================
+
+    // Trường hợp: Lấy danh sách người dùng thành công.
+    @Test
+    void getUsers_shouldReturnUserSummaryPage() {
+        UserFilterRequest request = new UserFilterRequest();
+
+        Page<User> userPage = new PageImpl<>(
+                List.of(targetUser),
+                PageRequest.of(0, 10),
+                1
+        );
+
+        when(userRepository.findAll(
+                org.mockito.ArgumentMatchers.<Specification<User>>any(),
+                any(Pageable.class)
+        )).thenReturn(userPage);
+
+        Page<UserSummaryResponse> result = userService.getUsers(request);
+
+        assertNotNull(result);
+        assertEquals(1, result.getTotalElements());
+        assertEquals(1, result.getContent().size());
+
+        verify(userRepository).findAll(
+                org.mockito.ArgumentMatchers.<Specification<User>>any(),
+                any(Pageable.class)
+        );
+
+        verify(avatarUrlResolver).resolve(targetUser);
     }
 
     // =========================================================
@@ -709,7 +747,7 @@ class UserServiceTest {
         UpdateUserStatusRequest request =
                 mock(UpdateUserStatusRequest.class);
 
-        lenient().when(request.status()).thenReturn(status);
+        lenient().when(request.accountStatus()).thenReturn(status);
 
         return request;
     }
