@@ -16,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -55,15 +56,41 @@ public class AuditRecordService {
     }
 
     @Transactional(readOnly = true)
-    public Page<AuditRecordResponse> getAuditRecords(AuditRecordPaginationRequest request) {
-
+    public Page<AuditRecordResponse> getAuditRecords(
+            AuditRecordPaginationRequest request
+    ) {
         Pageable pageable = PaginationHelper.toPageable(
                 request,
                 ALLOWED_SORT_FIELDS
         );
 
+        String keyword = request.getKeyword();
+
+        if (keyword != null) {
+            keyword = keyword.trim();
+            if (keyword.isEmpty()) {
+                keyword = null;
+            }
+        }
+
+        LocalDateTime fromDate = request.getFromDate() == null
+                ? null
+                : request.getFromDate().atStartOfDay();
+
+        LocalDateTime toDateExclusive = request.getToDate() == null
+                ? null
+                : request.getToDate().plusDays(1).atStartOfDay();
+
         Page<AuditRecord> auditPage =
-                auditRecordRepository.findAllWithActor(pageable);
+                auditRecordRepository.findAllWithFilters(
+                        keyword,
+                        request.getAction(),
+                        AuditTargetType.USER,
+                        request.getTargetId(),
+                        fromDate,
+                        toDateExclusive,
+                        pageable
+                );
 
         Set<Long> targetIds = auditPage.getContent().stream()
                 .filter(record -> record.getTargetType() == AuditTargetType.USER)

@@ -19,11 +19,13 @@ import com.thienpm.footballclub.user.entity.User;
 import com.thienpm.footballclub.user.enums.AccountStatus;
 import com.thienpm.footballclub.user.repository.RoleRepository;
 import com.thienpm.footballclub.user.repository.UserRepository;
+import com.thienpm.footballclub.user.specification.UserSpecification;
 import com.thienpm.footballclub.user.support.AvatarUrlResolver;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -161,14 +163,20 @@ public class UserService {
     // ==================== Admin ====================
 
     @Transactional(readOnly = true)
-    public Page<UserSummaryResponse> getUsers(PaginationRequest request) {
+    public Page<UserSummaryResponse> getUsers(UserFilterRequest request) {
 
         Pageable pageable = PaginationHelper.toPageable(
                 request,
                 USER_SORT_FIELDS
         );
 
-        Page<User> users = userRepository.findAll(pageable);
+        Specification<User> specification =
+                UserSpecification.filter(request);
+
+        Page<User> users = userRepository.findAll(
+                specification,
+                pageable
+        );
 
         return users.map(this::toUserSummaryResponse);
     }
@@ -233,6 +241,14 @@ public class UserService {
 
             user.setRole(role);
 
+            //Nếu role mới là CLUB_MANAGER
+            //    -> Gọi MembershipService để đảm bảo user là thành viên ACTIVE
+            //    -> Xử lý MembershipRequest PENDING nếu có
+
+            //Nếu role cũ là CLUB_MANAGER
+            //    -> Chuyển membership ACTIVE sang LEFT
+
+
             // Thu hồi hết session
             userSessionService.revokeAllSessions(
                     userId,
@@ -245,7 +261,7 @@ public class UserService {
                     AuditAction.USER_ROLE_CHANGED,
                     AuditTargetType.USER,
                     userId,
-                    null,
+                    request.reason(),
                     Map.of(
                             "oldRole", oldRole,
                             "newRole", newRole
@@ -280,7 +296,7 @@ public class UserService {
             throw new BusinessException(BusinessErrorCode.FORBIDDEN);
         }
 
-        AccountStatus target = AccountStatus.fromValue(request.status());
+        AccountStatus target = AccountStatus.fromValue(request.accountStatus());
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(BusinessErrorCode.RESOURCE_NOT_FOUND));
@@ -323,7 +339,7 @@ public class UserService {
                 AuditAction.USER_ACCOUNT_STATUS_CHANGED,
                 AuditTargetType.USER,
                 userId,
-                null,
+                request.reason(),
                 Map.of(
                         "oldStatus", current.name(),
                         "newStatus", target.name()

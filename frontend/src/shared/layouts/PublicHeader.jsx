@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { LockKeyhole, LogOut, Menu, UserRound, X } from 'lucide-react'
+import {LogOut, Menu, UserRound, X, LayoutDashboard } from 'lucide-react'
 
 import NotificationBell from '@/features/notification/components/NotificationBell'
-import UserMenu from '@/shared/layouts/UserMenu'
+import UserMenu from '@/shared/components/common/UserMenu'
 import Logo from '@/shared/components/common/Logo'
 import UserAvatar from '@/shared/components/common/UserAvatar'
 import { buttonVariants } from '@/shared/components/ui/button'
@@ -50,6 +50,13 @@ function MobileAccount({ onNavigate }) {
         <UserRound size={18} className="text-outline" />
         Thông tin cá nhân
       </Link>
+
+      {user?.role === 'ADMIN' && (
+        <Link to={ROUTES.ADMIN_DASHBOARD} onClick={onNavigate} className={mobileLinkClass}>
+          <LayoutDashboard size={18} className="text-outline" />
+          Trang quản trị
+        </Link>
+      )}
       
       <button
         type="button"

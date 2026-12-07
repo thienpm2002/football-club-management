@@ -1,6 +1,6 @@
 import { CircleUserRound, Image as ImageIcon, MessageCircle, Play, ShieldCheck, Video } from 'lucide-react'
 
-import { formatShortDate } from '@/features/event/lib/events'
+import { formatShortDate } from '@/shared/lib/utils'
 import { cn } from '@/shared/lib/utils'
 
 // item: { id, type, title, image, duration, author, createdAt, comments }

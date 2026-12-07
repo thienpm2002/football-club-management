@@ -1,6 +1,6 @@
-// Hằng số + hàm thuần cho Thư viện ảnh (dùng ở MediaPage và các component media).
-import { formatShortDate, normalizeText } from '@/features/event/lib/events'
+import { normalizeText } from '@/shared/lib/utils'
 
+// Hằng số + hàm thuần cho Thư viện ảnh (dùng ở MediaPage và các component media).
 export const MEDIA_PAGE_SIZE = 6
 export const MAX_UPLOAD_MB = 50
 export const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
@@ -37,19 +37,6 @@ export function countByType(items) {
   }
 }
 
-const relativeFormatter = new Intl.RelativeTimeFormat('vi', { numeric: 'always' })
-
-// "2 giờ trước", "3 ngày trước"; quá 30 ngày thì hiện ngày.
-export function formatRelativeTime(iso, now = Date.now()) {
-  const seconds = Math.round((new Date(iso).getTime() - now) / 1000)
-  const abs = Math.abs(seconds)
-
-  if (abs < 60) return 'Vừa xong'
-  if (abs < 3600) return relativeFormatter.format(Math.round(seconds / 60), 'minute')
-  if (abs < 86400) return relativeFormatter.format(Math.round(seconds / 3600), 'hour')
-  if (abs < 86400 * 30) return relativeFormatter.format(Math.round(seconds / 86400), 'day')
-  return formatShortDate(iso)
-}
 
 export function formatFileSize(bytes) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`

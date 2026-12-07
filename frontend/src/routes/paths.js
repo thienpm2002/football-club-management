@@ -8,6 +8,12 @@ export const ROUTES = {
   ACCOUNT: '/account',
   ACCOUNT_SECURITY: '/account?tab=security',
 
+  ADMIN: '/admin',
+  ADMIN_DASHBOARD: '/admin/dashboard',
+  ADMIN_USERS: '/admin/users',
+  ADMIN_AUDIT_LOGS: '/admin/audit-logs',
+  // ADMIN_MONITORING: '/admin/monitoring',
+
   LOGIN: '/login',
   REGISTER: '/register',
   CHECK_EMAIL: '/check-email',

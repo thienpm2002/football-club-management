@@ -56,8 +56,8 @@ function AvatarSettings() {
     setIsRemoving(true)
 
     try {
-      await userService.removeAvatar()
-      useAuthStore.getState().setUser({ ...user, avatarUrl: null })
+      const avatarUrl = await userService.removeAvatar()
+      useAuthStore.getState().setUser({ ...user, avatarUrl })
       setIsConfirmOpen(false)
       toast.success('Đã gỡ ảnh', 'Hệ thống sẽ hiển thị ảnh mặc định theo tên của bạn.')
     } catch (error) {

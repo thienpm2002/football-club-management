@@ -4,7 +4,7 @@ import { Popover } from '@base-ui/react/popover'
 import { Bell, BellOff, CalendarDays, CheckCheck, Megaphone, MessageCircle, Trophy } from 'lucide-react'
 
 import useNotifications from '@/features/notification/hooks/useNotifications'
-import { formatRelativeTime } from '@/features/media/lib/media'
+import { formatRelativeTime } from '@/shared/lib/utils'
 import { cn } from '@/shared/lib/utils'
 
 const TYPE_STYLES = {

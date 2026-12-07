@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Play, ListVideo } from 'lucide-react'
 
 import Modal from '@/shared/components/common/Modal'
-import { formatShortDate } from '@/features/event/lib/events'
+import { formatShortDate } from '@/shared/lib/utils'
 import { cn } from '@/shared/lib/utils'
 
 // Phần bên trong modal. Tách riêng để đổi trận (key) thì tự reset video đang chọn.

@@ -1,5 +1,10 @@
-// Hằng số + hàm thuần cho tính năng Sự kiện & Trận đấu (dùng ở Home, EventsPage, EventDetailPage).
+import {
+  formatEventTime,
+  formatShortDate,
+  normalizeText,
+} from '@/shared/lib/utils'
 
+// Hằng số + hàm thuần cho tính năng Sự kiện & Trận đấu (dùng ở Home, EventsPage, EventDetailPage).
 export const EVENT_CATEGORY = {
   match: { label: 'Trận đấu', badgeClass: 'bg-secondary' },
   event: { label: 'Sự kiện', badgeClass: 'bg-tertiary-container' },
@@ -47,31 +52,9 @@ const dateFormatter = new Intl.DateTimeFormat('vi-VN', {
   year: 'numeric',
 })
 
-const shortDateFormatter = new Intl.DateTimeFormat('vi-VN', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-})
-
-const timeFormatter = new Intl.DateTimeFormat('vi-VN', {
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-})
-
 // "Thứ Bảy, 21/11/2026"
 export function formatEventDate(iso) {
   return dateFormatter.format(new Date(iso))
-}
-
-// "21/11/2026"
-export function formatShortDate(iso) {
-  return shortDateFormatter.format(new Date(iso))
-}
-
-// "19:30"
-export function formatEventTime(iso) {
-  return timeFormatter.format(new Date(iso))
 }
 
 export function isSameDay(isoA, isoB) {
@@ -84,14 +67,6 @@ export function formatMatchTime(matchIso, eventIso) {
   return isSameDay(matchIso, eventIso) ? time : `${formatShortDate(matchIso)} • ${time}`
 }
 
-// Bỏ dấu tiếng Việt để tìm "ban dem" ra "bán đêm".
-export function normalizeText(text = '') {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-}
 
 // Sắp diễn ra: gần nhất lên trước. Đã diễn ra: mới nhất lên trước.
 function compareEvents(a, b) {

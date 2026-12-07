@@ -1,4 +1,4 @@
-import { AlertCircle, Check, Info, X } from 'lucide-react'
+import { AlertCircle, Check, Info, TriangleAlert, X } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 
 const TONES = {
@@ -22,6 +22,13 @@ const TONES = {
     title: 'text-on-surface',
     badge: 'bg-surface-container text-primary',
     Icon: Info,
+  },
+    warning: {
+    bg: 'bg-tertiary-container/10',
+    text: 'text-tertiary-container',
+    title: 'text-tertiary-container',
+    badge: 'bg-tertiary-container/15 text-tertiary-container',
+    Icon: TriangleAlert,
   },
 }
 
