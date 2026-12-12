@@ -10,11 +10,10 @@ import EmptyState from '@/shared/components/common/EmptyState'
 import SearchField from '@/shared/components/common/SearchField'
 import SelectField from '@/shared/components/common/SelectField'
 import { Button } from '@/shared/components/ui/button'
-import useAsyncData from '@/shared/hooks/useAsyncData'
+import useAuditRecords from '@/features/admin/hooks/useAuditRecords'
 import useDebouncedValue from '@/shared/hooks/useDebouncedValue'
 import useUrlFilters from '@/shared/hooks/useUrlFilters'
 import { AUDIT_ACTIONS, AUDIT_ACTION_VALUES, AUDIT_RANGES, DEFAULT_PAGE_SIZE, PAGE_SIZES } from '@/features/admin/lib/admin'
-import auditRecordService from '@/features/admin/services/auditRecord.service'
 
 const DEFAULTS = { action: 'ALL', range: '7d', page: 1, size: DEFAULT_PAGE_SIZE }
 const ALLOWED = {
@@ -33,10 +32,13 @@ function AuditLogsPage() {
   const [selectedLog, setSelectedLog] = useState(null)
 
   const params = { search: debouncedSearch, action, range, page, pageSize: size }
-  const { data, isLoading, isFetching, error, reload } = useAsyncData(
-    () => auditRecordService.list(params),
-    JSON.stringify(params),
-  )
+  const {
+    data,
+    isLoading,
+    isFetching,
+    error,
+    reload,
+  } = useAuditRecords(params)
 
   const items = data?.items ?? []
   const total = data?.total ?? 0
@@ -81,7 +83,7 @@ function AuditLogsPage() {
           <SelectField id="filter-range" label="Khoảng thời gian" hideLabel options={AUDIT_RANGES} value={range} onChange={(event) => filters.set({ range: event.target.value })} className="py-2" />
         </div>
 
-        <Button type="button" variant="soft" size="lg" disabled={!canReset} onClick={handleReset}>
+        <Button type="button" variant="soft" size="lg" className="h-10" disabled={!canReset} onClick={handleReset}>
           <RotateCcw />
           Đặt lại
         </Button>

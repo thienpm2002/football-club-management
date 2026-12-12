@@ -20,6 +20,13 @@ import AuthLink from '@/features/auth/components/AuthLink'
 import AuthSwitch from '@/features/auth/components/AuthSwitch'
 import GoogleButton from '@/features/auth/components/GoogleButton'
 
+import {
+  applyApiValidationErrors,
+  applyBusinessErrorToForm,
+  getApiErrorCode,
+  getErrorMessage,
+} from '@/shared/lib/errors/api-error'
+
 function LoginPage() {
 
   const navigate = useNavigate()
@@ -42,45 +49,7 @@ function LoginPage() {
     },
   })
 
-  function handleValidationError(details) {
-    if (!Array.isArray(details) || details.length === 0) {
-      setError('root.server', {
-        type: 'server',
-        message: 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.',
-      })
-      return
-    }
-
-    const allowedFields = [
-      'email',
-      'password',
-    ]
-
-    let hasFieldError = false
-
-    for (const detail of details) {
-      const { field, message } = detail
-
-      if (allowedFields.includes(field) && message) {
-        setError(field, {
-          type: 'server',
-          message,
-        })
-
-        hasFieldError = true
-      }
-    }
-
-    if (!hasFieldError) {
-      setError('root.server', {
-        type: 'server',
-        message: 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.',
-      })
-    }
-  }
-
   async function onSubmit(data) {
-    // TODO: Integrate login API later.
     try {
       const payload = {
         email: data.email,
@@ -100,52 +69,30 @@ function LoginPage() {
       navigate(ROUTES.HOME)
 
     } catch (error) {
-      const apiError = error.apiError
+      const code = getApiErrorCode(error)
 
-      switch (apiError?.code) {
-        case 'INVALID_CREDENTIALS':
-          setError('root.server', {
-            type: 'server',
-            message: 'Email hoặc mật khẩu không chính xác.',
+      if (code === 'EMAIL_NOT_VERIFIED') {
+        setUnverifiedEmail(data.email)
+
+        setError('root.server', {
+          type: 'server',
+          message: getErrorMessage(error),
         })
-        break
 
-        case 'VALIDATION_ERROR':
-          handleValidationError(apiError.details)
-        break
-
-        case 'TOO_MANY_REQUESTS':
-          setError('root.server', {
-            type: 'server',
-            message:
-              apiError.message ||
-              'Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau.',
-        })
-        break
-
-        case 'EMAIL_NOT_VERIFIED':
-          setUnverifiedEmail(data.email)
-          setError('root.server', {
-            type: 'server',
-            message: 'Tài khoản chưa được xác thực email.',
-          })
-        break
-
-        case 'ACCOUNT_DISABLED':
-          setError('root.server', {
-            type: 'server',
-            message: apiError.message || 'Tài khoản của bạn hiện không thể đăng nhập.',
-          })
-        break
-
-        default:
-          setError('root.server', {
-            type: 'server',
-            message:
-              apiError?.message ||
-              'Đăng nhập thất bại. Vui lòng thử lại sau.',
-        })
+        return
       }
+
+      if (code === 'VALIDATION_ERROR') {
+        applyApiValidationErrors(error, setError, {
+          allowedFields: ['email', 'password'],
+        })
+
+        return
+      }
+      
+      applyBusinessErrorToForm(error, setError, {
+        fallbackMessage: 'Đăng nhập thất bại. Vui lòng thử lại sau.',
+      })
     }
   }
 
@@ -174,8 +121,10 @@ function LoginPage() {
       })
     } catch (error) {
       setResendError(
-        error.apiError?.message ||
+        getErrorMessage(
+          error,
           'Không thể gửi email xác thực. Vui lòng thử lại sau.',
+        ),
       )
     } finally {
       setIsResendingVerification(false)

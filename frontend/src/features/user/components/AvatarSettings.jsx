@@ -6,9 +6,11 @@ import FileDropzone from '@/shared/components/common/FileDropzone'
 import UserAvatar from '@/shared/components/common/UserAvatar'
 import { Button } from '@/shared/components/ui/button'
 import { AVATAR_ACCEPTED_TYPES, AVATAR_MAX_MB, validateAvatarFile } from '@/features/user/lib/account'
-import userService from '@/features/user/services/user.service'
+import useAvatar from '@/features/user/hooks/useAvatar'
 import useAuthStore from '@/features/auth/stores/auth.store'
 import { toast } from '@/shared/stores/toast.store'
+
+import { getErrorMessage } from '@/shared/lib/errors/api-error'
 
 // Chọn ảnh -> xem trước ngay (chưa lưu) -> "Lưu ảnh đại diện". Chưa có ảnh thì header hiện chữ cái đầu theo tên.
 function AvatarSettings() {
@@ -17,9 +19,14 @@ function AvatarSettings() {
 
   const [file, setFile] = useState(undefined)
   const [fileError, setFileError] = useState('')
-  const [isSaving, setIsSaving] = useState(false)
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
-  const [isRemoving, setIsRemoving] = useState(false)
+
+  const {
+    isUploading: isSaving,
+    isRemoving,
+    uploadAvatar,
+    removeAvatar,
+  } = useAvatar()
 
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file])
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview])
@@ -36,36 +43,42 @@ function AvatarSettings() {
     setFile(message ? undefined : selected)
   }
 
+  
   async function handleSave() {
     if (!file || isSaving) return
-    setIsSaving(true)
 
     try {
-      const avatarUrl = await userService.uploadAvatar(file);
-      useAuthStore.getState().setUser({ ...user, avatarUrl })
+      await uploadAvatar(file)
+
       setFile(undefined)
+
       toast.success('Thành công', 'Đã cập nhật ảnh đại diện.')
     } catch (error) {
-      toast.error('Tải ảnh thất bại', error?.apiError?.message || 'Không thể cập nhật ảnh lúc này. Vui lòng thử lại sau.')
-    } finally {
-      setIsSaving(false)
+      toast.error(
+        'Tải ảnh thất bại',
+        getErrorMessage(error, 'Không thể cập nhật ảnh lúc này. Vui lòng thử lại sau.')
+      )
     }
   }
-
+  
   async function handleRemove() {
-    setIsRemoving(true)
-
     try {
-      const avatarUrl = await userService.removeAvatar()
-      useAuthStore.getState().setUser({ ...user, avatarUrl })
+      await removeAvatar()
+
       setIsConfirmOpen(false)
-      toast.success('Đã gỡ ảnh', 'Hệ thống sẽ hiển thị ảnh mặc định theo tên của bạn.')
+
+      toast.success(
+        'Đã gỡ ảnh',
+        'Hệ thống sẽ hiển thị ảnh mặc định theo tên của bạn.',
+      )
     } catch (error) {
-      toast.error('Gỡ ảnh thất bại', error?.apiError?.message || 'Không thể gỡ ảnh lúc này. Vui lòng thử lại sau.')
-    } finally {
-      setIsRemoving(false)
+      toast.error(
+        'Gỡ ảnh thất bại',
+        getErrorMessage(error, 'Không thể gỡ ảnh lúc này. Vui lòng thử lại sau.')
+      )
     }
   }
+
 
   const hasAvatar = Boolean(user?.avatarUrl)
 

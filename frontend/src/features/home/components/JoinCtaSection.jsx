@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import Icon from "@/shared/components/common/Icon";
 import { ROUTES } from "@/routes/paths";
 
+import useAuthStore from '@/features/auth/stores/auth.store'
+
 const CRITERIA = [
   "Tham gia với tinh thần văn minh, fair-play, tôn trọng anh em.",
   "Tham gia sinh hoạt với tinh thần trách nhiệm, vui vẻ và rèn luyện thể thao.",
@@ -9,6 +11,9 @@ const CRITERIA = [
 ];
 
 export default function JoinCtaSection() {
+
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+
   return (
     <section className="relative w-full overflow-hidden bg-primary py-space-xl text-on-primary lg:py-24">
       <div className="pointer-events-none absolute inset-0 opacity-10">
@@ -48,11 +53,16 @@ export default function JoinCtaSection() {
 
         <div className="mb-3 flex flex-col items-center gap-space-md sm:flex-row">
           <Link
-            to={ROUTES.REGISTER}
+            to={isAuthenticated ? ROUTES.MEMBERSHIP_REQUEST_HISTORY : ROUTES.REGISTER}
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-surface-container-lowest px-8 py-3.5 text-title-md font-bold text-primary shadow-lg transition-all hover:scale-105 hover:bg-surface-container-low sm:w-auto"
           >
             <Icon name="how_to_reg" className="text-[22px]" />
-            <span>Đăng ký tài khoản</span>
+
+            <span>
+              {isAuthenticated
+                ? 'Gửi yêu cầu tham gia CLB'
+                : 'Đăng ký tài khoản'}
+            </span>
           </Link>
           <Link
             to={ROUTES.ABOUT}

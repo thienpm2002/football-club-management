@@ -3,6 +3,8 @@ import Icon from "@/shared/components/common/Icon";
 import { ROUTES } from "@/routes/paths";
 import { HERO_IMAGE } from "@/features/home/lib/mockData";
 
+import useAuthStore from '@/features/auth/stores/auth.store'
+
 const FEATURES = [
   { icon: "schedule", title: "Sinh hoạt định kỳ", desc: "Sinh hoạt phong trào định kỳ" },
   { icon: "stadium", title: "Sân 7 cỏ nhân tạo", desc: "Khu vực tham khảo (Hà Nội)" },
@@ -10,6 +12,9 @@ const FEATURES = [
 ];
 
 export default function HeroSection() {
+
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  
   return (
     <section className="relative w-full overflow-hidden bg-on-background text-on-primary">
       <div className="absolute inset-0 z-0">
@@ -41,7 +46,7 @@ export default function HeroSection() {
 
         <div className="mb-space-xl flex flex-wrap items-center gap-space-md">
           <Link
-            to={ROUTES.REGISTER}
+            to={isAuthenticated ? ROUTES.MEMBERSHIP_REQUEST_HISTORY : ROUTES.REGISTER}
             className="group inline-flex w-full items-center justify-center gap-space-xs rounded-lg bg-primary px-space-lg py-3.5 text-title-md text-on-primary shadow-md transition-all hover:bg-primary-container sm:w-auto"
           >
             <span>Tham gia CLB ngay</span>

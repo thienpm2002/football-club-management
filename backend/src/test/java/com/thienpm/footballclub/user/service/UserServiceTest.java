@@ -17,6 +17,9 @@ import com.thienpm.footballclub.user.enums.AccountStatus;
 import com.thienpm.footballclub.user.repository.RoleRepository;
 import com.thienpm.footballclub.user.repository.UserRepository;
 import com.thienpm.footballclub.user.support.AvatarUrlResolver;
+import com.thienpm.footballclub.notification.enums.NotificationResourceType;
+import com.thienpm.footballclub.notification.enums.NotificationType;
+import com.thienpm.footballclub.notification.service.NotificationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,13 +34,12 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
-
-import static org.mockito.Mockito.lenient;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -56,6 +58,9 @@ class UserServiceTest {
 
     @Mock
     private AuditRecordService auditRecordService;
+
+    @Mock
+    private NotificationService notificationService;
 
     @Mock
     private StorageService storage;
@@ -274,6 +279,7 @@ class UserServiceTest {
 
         verifyNoInteractions(roleRepository);
         verifyNoInteractions(auditRecordService);
+        verifyNoInteractions(notificationService);
     }
 
     // Trường hợp: Người thực hiện không có quyền ADMIN.
@@ -299,6 +305,7 @@ class UserServiceTest {
 
         verifyNoInteractions(roleRepository);
         verifyNoInteractions(auditRecordService);
+        verifyNoInteractions(notificationService);
     }
 
     // Trường hợp: Admin không được tự thay đổi role của chính mình.
@@ -318,6 +325,7 @@ class UserServiceTest {
 
         verifyNoInteractions(roleRepository);
         verifyNoInteractions(auditRecordService);
+        verifyNoInteractions(notificationService);
     }
 
     // Trường hợp: Role yêu cầu không tồn tại trong hệ thống.
@@ -346,6 +354,7 @@ class UserServiceTest {
                 any(),
                 any()
         );
+        verifyNoInteractions(notificationService);
     }
 
     // Trường hợp: Đổi role thành công, thu hồi session và ghi audit.
@@ -357,8 +366,12 @@ class UserServiceTest {
         when(roleRepository.findByName("ADMIN"))
                 .thenReturn(Optional.of(adminRole));
 
-        when(userRepository.findById(2L))
+        when(userRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(targetUser));
+
+        Membership membership = createActiveMembership(targetUser);
+        when(membershipRepository.findFirstByUser_IdOrderByJoinedAtDescIdDesc(2L))
+                .thenReturn(Optional.of(membership));
 
         userService.updateRoleUser(
                 1L,
@@ -369,6 +382,11 @@ class UserServiceTest {
         assertEquals(
                 adminRole.getId(),
                 targetUser.getRole().getId()
+        );
+        assertEquals(MembershipStatus.ACTIVE, membership.getStatus());
+        verify(membershipRepository, never()).findByIdAndStatusForUpdate(
+                2L,
+                MembershipStatus.ACTIVE
         );
 
         verify(userSessionService).revokeAllSessions(
@@ -384,6 +402,16 @@ class UserServiceTest {
                 isNull(),
                 anyMap()
         );
+
+        verify(notificationService).createNotification(
+                eq(targetUser),
+                eq(admin),
+                eq(NotificationType.USER_ROLE_CHANGED),
+                anyString(),
+                anyString(),
+                eq(NotificationResourceType.USER),
+                eq(2L)
+        );
     }
 
     // Trường hợp: Role yêu cầu giống role hiện tại, không tạo thay đổi.
@@ -395,7 +423,7 @@ class UserServiceTest {
         when(roleRepository.findByName("MEMBER"))
                 .thenReturn(Optional.of(memberRole));
 
-        when(userRepository.findById(2L))
+        when(userRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(targetUser));
 
         userService.updateRoleUser(
@@ -406,6 +434,7 @@ class UserServiceTest {
 
         verifyNoInteractions(userSessionService);
         verifyNoInteractions(auditRecordService);
+        verifyNoInteractions(notificationService);
 
         assertEquals(
                 memberRole.getId(),
@@ -464,7 +493,7 @@ class UserServiceTest {
                 )
         );
 
-        verify(userRepository, never()).findById(2L);
+        verify(userRepository, never()).findByIdForUpdate(2L);
     }
 
     // Trường hợp: Không tìm thấy tài khoản cần thay đổi trạng thái.
@@ -473,7 +502,7 @@ class UserServiceTest {
         when(userRepository.findById(1L))
                 .thenReturn(Optional.of(admin));
 
-        when(userRepository.findById(2L))
+        when(userRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.empty());
 
         assertThrows(
@@ -494,7 +523,7 @@ class UserServiceTest {
         when(userRepository.findById(1L))
                 .thenReturn(Optional.of(admin));
 
-        when(userRepository.findById(2L))
+        when(userRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(targetUser));
 
         assertThrows(
@@ -517,7 +546,7 @@ class UserServiceTest {
         when(userRepository.findById(1L))
                 .thenReturn(Optional.of(admin));
 
-        when(userRepository.findById(2L))
+        when(userRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(targetUser));
 
         userService.updateUserStatus(
@@ -537,7 +566,7 @@ class UserServiceTest {
         when(userRepository.findById(1L))
                 .thenReturn(Optional.of(admin));
 
-        when(userRepository.findById(2L))
+        when(userRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(targetUser));
 
         userService.updateUserStatus(
@@ -562,7 +591,24 @@ class UserServiceTest {
                 eq(AuditTargetType.USER),
                 eq(2L),
                 isNull(),
+                eq(Map.of(
+                        "oldStatus", AccountStatus.ACTIVE.name(),
+                        "newStatus", AccountStatus.LOCKED.name()
+                ))
+        );
+
+        verify(auditRecordService, never()).record(
+                eq(admin),
+                eq(AuditAction.MEMBERSHIP_LEFT),
+                eq(AuditTargetType.MEMBERSHIP),
+                anyLong(),
+                any(),
                 anyMap()
+        );
+
+        verify(membershipRepository, never()).findByUser_IdAndStatusForUpdate(
+                2L,
+                MembershipStatus.ACTIVE
         );
     }
 
@@ -575,12 +621,15 @@ class UserServiceTest {
         when(userRepository.findById(1L))
                 .thenReturn(Optional.of(admin));
 
-        when(userRepository.findById(2L))
+        when(userRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(targetUser));
 
-        when(membershipRepository
-                .findFirstByUser_IdOrderByJoinedAtDescIdDesc(2L))
-                .thenReturn(Optional.of(membership));
+        membership.setId(30L);
+
+        when(membershipRepository.findByUser_IdAndStatusForUpdate(
+                2L,
+                MembershipStatus.ACTIVE
+        )).thenReturn(Optional.of(membership));
 
         userService.updateUserStatus(
                 1L,
@@ -605,13 +654,33 @@ class UserServiceTest {
                 SessionRevokeReason.ACCOUNT_DISABLED
         );
 
+        verify(membershipRepository).findByUser_IdAndStatusForUpdate(
+                2L,
+                MembershipStatus.ACTIVE
+        );
+
         verify(auditRecordService).record(
                 eq(admin),
                 eq(AuditAction.USER_ACCOUNT_STATUS_CHANGED),
                 eq(AuditTargetType.USER),
                 eq(2L),
                 isNull(),
-                anyMap()
+                eq(Map.of(
+                        "oldStatus", AccountStatus.ACTIVE.name(),
+                        "newStatus", AccountStatus.DISABLED.name()
+                ))
+        );
+
+        verify(auditRecordService).record(
+                eq(admin),
+                eq(AuditAction.MEMBERSHIP_LEFT),
+                eq(AuditTargetType.MEMBERSHIP),
+                eq(30L),
+                isNull(),
+                eq(Map.of(
+                        "oldStatus", MembershipStatus.ACTIVE.name(),
+                        "newStatus", MembershipStatus.LEFT.name()
+                ))
         );
     }
 
@@ -631,12 +700,15 @@ class UserServiceTest {
         when(userRepository.findById(1L))
                 .thenReturn(Optional.of(admin));
 
-        when(userRepository.findById(2L))
+        when(userRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(targetUser));
 
-        when(membershipRepository
-                .findFirstByUser_IdOrderByJoinedAtDescIdDesc(2L))
-                .thenReturn(Optional.of(membership));
+        membership.setId(31L);
+
+        when(membershipRepository.findByUser_IdAndStatusForUpdate(
+                2L,
+                MembershipStatus.ACTIVE
+        )).thenReturn(Optional.of(membership));
 
         userService.updateUserStatus(
                 1L,
@@ -674,13 +746,33 @@ class UserServiceTest {
                 SessionRevokeReason.ACCOUNT_DISABLED
         );
 
+        verify(membershipRepository).findByUser_IdAndStatusForUpdate(
+                2L,
+                MembershipStatus.ACTIVE
+        );
+
         verify(auditRecordService).record(
                 eq(admin),
                 eq(AuditAction.USER_ACCOUNT_STATUS_CHANGED),
                 eq(AuditTargetType.USER),
                 eq(2L),
                 isNull(),
-                anyMap()
+                eq(Map.of(
+                        "oldStatus", AccountStatus.DISABLED.name(),
+                        "newStatus", AccountStatus.ANONYMIZED.name()
+                ))
+        );
+
+        verify(auditRecordService).record(
+                eq(admin),
+                eq(AuditAction.MEMBERSHIP_LEFT),
+                eq(AuditTargetType.MEMBERSHIP),
+                eq(31L),
+                isNull(),
+                eq(Map.of(
+                        "oldStatus", MembershipStatus.ACTIVE.name(),
+                        "newStatus", MembershipStatus.LEFT.name()
+                ))
         );
     }
 
@@ -752,4 +844,3 @@ class UserServiceTest {
         return request;
     }
 }
-

@@ -39,7 +39,7 @@ public class EmailVerificationService {
 
         // Lock user row để ngăn chặn các yêu cầu resend đồng thời
         User lockedUser = userRepository.findByIdForUpdate(user.getId())
-                .orElseThrow(() -> new BusinessException(BusinessErrorCode.RESOURCE_NOT_FOUND));
+                .orElseThrow(() -> new BusinessException(BusinessErrorCode.USER_NOT_FOUND));
 
         if (lockedUser.isEmailVerified()) {
             return false;

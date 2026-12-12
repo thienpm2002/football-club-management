@@ -65,6 +65,18 @@ export const AUDIT_ACTIONS = {
   USER_ACCOUNT_STATUS_CHANGED: {
     label: 'Thay đổi trạng thái tài khoản',
   },
+  MEMBERSHIP_REQUEST_APPROVED: {
+    label: 'Chấp nhận thành viên'
+  },
+  MEMBERSHIP_REQUEST_REJECTED: {
+    label: 'Từ chối yêu cầu thành viên'
+  },
+  MEMBERSHIP_LEFT: {
+    label: 'Thành viên tự rời CLB'
+  },
+  MEMBERSHIP_REMOVED: {
+    label: 'Quản lý xóa thành viên'
+  }
 }
 
 export const AUDIT_ACTION_VALUES = Object.keys(AUDIT_ACTIONS)

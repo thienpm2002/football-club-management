@@ -24,6 +24,8 @@ import AuthCard from '@/features/auth/components/AuthCard'
 import AuthLink from '@/features/auth/components/AuthLink'
 import AuthStatus from '@/features/auth/components/AuthStatus'
 
+import { getErrorMessage } from '@/shared/lib/errors/api-error'
+
 function ForgotPasswordPage() {
   const [status, setStatus] = useState(() =>
     sessionStorage.getItem('forgot-password-email') ? 'submitted' : 'form',
@@ -34,6 +36,7 @@ function ForgotPasswordPage() {
   )
 
   const [feedback, setFeedback] = useState(null)
+  const [feedbackMessage, setFeedbackMessage] = useState('')
   const [isResending, setIsResending] = useState(false)
 
   const {
@@ -61,13 +64,13 @@ function ForgotPasswordPage() {
     setSubmittedEmail('')
     setFeedback(null)
     setStatus('form')
+    setFeedbackMessage('')
 
     reset({ email: '' })
   }
 
   async function onSubmit(data) {
     try {
-
       await authService.forgotPassword(data.email)
 
       const email = data.email.trim()
@@ -77,11 +80,15 @@ function ForgotPasswordPage() {
 
       startCooldown()
       setFeedback(null)
+      setFeedbackMessage('')
       setStatus('submitted')
     } catch (error) {
       setError('root.server', {
         type: 'server',
-        message: 'Không thể gửi yêu cầu lúc này. Vui lòng thử lại sau.',
+        message: getErrorMessage(
+          error,
+          'Không thể gửi yêu cầu lúc này. Vui lòng thử lại sau.',
+        ),
       })
     }
   }
@@ -91,15 +98,22 @@ function ForgotPasswordPage() {
 
     setIsResending(true)
     setFeedback(null)
-
+    setFeedbackMessage('')
     try {
-
       await authService.forgotPassword(submittedEmail)
 
       startCooldown()
+      setFeedback(null)
+      setFeedbackMessage('')
       setStatus('submitted')
     } catch (error) {
       setFeedback('error')
+      setFeedbackMessage(
+        getErrorMessage(
+          error,
+          'Không thể gửi email lúc này. Vui lòng thử lại sau.',
+        ),
+      )
       setStatus('resend-failure')
     } finally {
       setIsResending(false)
@@ -108,6 +122,7 @@ function ForgotPasswordPage() {
 
   function closeFeedback() {
     setFeedback(null)
+    setFeedbackMessage('')
   }
 
   return (
@@ -166,7 +181,7 @@ function ForgotPasswordPage() {
               onClose={closeFeedback}
               className="mb-6"
             >
-              Vui lòng thử lại sau.
+              {feedbackMessage || 'Vui lòng thử lại sau.'}
             </Alert>
           )}
 

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import queryClient from '@/app/queryClient'
 
 const useAuthStore = create((set) => ({
   user: null,
@@ -28,13 +29,16 @@ const useAuthStore = create((set) => ({
     }),
 
   // Được gọi khi logout hoặc session không còn hợp lệ.
-  clearAuth: () =>
+  clearAuth: () => {
+    queryClient.clear()
+
     set({
       user: null,
       accessToken: null,
       isAuthenticated: false,
       isInitializing: false,
-    }),
+    })
+  },
 
   // Đánh dấu quá trình kiểm tra session hoàn tất.
   finishInitializing: () =>

@@ -13,6 +13,8 @@ import { Button } from '@/shared/components/ui/button'
 import { ACCEPTED_UPLOAD_TYPES, MAX_UPLOAD_MB } from '@/features/media/lib/media'
 import { uploadMediaSchema } from '@/features/media/schemas/media.schema'
 
+import { getErrorMessage } from '@/shared/lib/errors/api-error'
+
 // Nằm trong Modal nên mỗi lần mở là một form mới (state tự reset).
 function UploadForm({ eventOptions, onUpload, onClose }) {
   const [isDone, setIsDone] = useState(false)
@@ -33,10 +35,13 @@ function UploadForm({ eventOptions, onUpload, onClose }) {
     try {
       await onUpload(values)
       setIsDone(true)
-    } catch {
+    } catch (error) {
       setError('root.server', {
         type: 'server',
-        message: 'Không thể tải lên lúc này. Vui lòng thử lại sau.',
+        message: getErrorMessage(
+          error,
+          'Không thể tải lên lúc này. Vui lòng thử lại sau.',
+        ),
       })
     }
   }

@@ -1,12 +1,16 @@
 import useAuthStore from '@/features/auth/stores/auth.store'
+import { normalizeApiError } from '@/shared/lib/errors/api-error'
 
 let refreshPromise = null
 let csrfPromise = null
 
+const INVALID_SESSION_CODES = [
+  'INVALID_REFRESH_TOKEN',
+  'REFRESH_TOKEN_REUSE',
+]
+
 function getCookie(name) {
-  if (typeof document === 'undefined') {
-    return null
-  }
+  if (typeof document === 'undefined') return null
 
   const cookie = document.cookie
     .split('; ')
@@ -32,9 +36,7 @@ function isAuthEndpoint(url = '') {
 }
 
 async function ensureCsrf(api) {
-  if (getCookie('XSRF-TOKEN')) {
-    return
-  }
+  if (getCookie('XSRF-TOKEN')) return
 
   if (!csrfPromise) {
     csrfPromise = api
@@ -52,13 +54,12 @@ async function refreshAccessToken(api) {
     refreshPromise = api
       .post('/auth/refresh')
       .then((response) => {
-        
+        // Response interceptor trả response.data.
+        // Backend ApiResponse bọc dữ liệu trong thuộc tính data.
         const accessToken = response?.data?.accessToken
 
         if (!accessToken) {
-          throw new Error(
-            'Refresh response does not contain accessToken',
-          )
+          throw new Error('Refresh response không có accessToken.')
         }
 
         useAuthStore.getState().setAccessToken(accessToken)
@@ -74,7 +75,6 @@ async function refreshAccessToken(api) {
 }
 
 export function setupInterceptors(api) {
-  // Request interceptor
   api.interceptors.request.use(async (config) => {
     const method = (config.method ?? 'get').toUpperCase()
     const url = config.url ?? ''
@@ -90,41 +90,37 @@ export function setupInterceptors(api) {
 
     const accessToken = useAuthStore.getState().accessToken
 
-    // Không gửi access token trong các request thuộc Auth.
-    // Đặc biệt refresh phải hoạt động kể cả khi access token đã hết hạn.
     if (accessToken && !isAuthEndpoint(url)) {
+      config.headers = config.headers ?? {}
       config.headers.Authorization = `Bearer ${accessToken}`
     }
 
     return config
   })
 
-  // Response interceptor
   api.interceptors.response.use(
-    // Success response
     (response) => response.data,
 
-    // Error response
     async (error) => {
-      const responseData = error.response?.data
-
-      // Chuẩn hóa lỗi theo cấu trúc Backend
-      error.apiError = {
-        status: error.response?.status ?? null,
-        code: responseData?.errorCode ?? null,
-        message:
-          responseData?.message ??
-          error.message ??
-          'Đã xảy ra lỗi. Vui lòng thử lại.',
-        details: responseData?.errors ?? null,
-      }
+      error.apiError = normalizeApiError(error)
 
       const originalRequest = error.config
-      const status = error.response?.status
+      const code = error.apiError.code
 
-      // Chỉ refresh khi gặp 401 từ endpoint không thuộc Auth
+      // Token không hợp lệ hoặc request không có phiên xác thực:
+      // không refresh tự động.
       if (
-        status !== 401 ||
+        ['INVALID_ACCESS_TOKEN', 'UNAUTHENTICATED'].includes(code) &&
+        useAuthStore.getState().isAuthenticated &&
+        !isAuthEndpoint(originalRequest?.url)
+      ) {
+        useAuthStore.getState().clearAuth()
+        return Promise.reject(error)
+      }
+
+      // Chỉ ACCESS_TOKEN_EXPIRED mới được phép refresh.
+      if (
+        code !== 'ACCESS_TOKEN_EXPIRED' ||
         !originalRequest ||
         originalRequest._retry ||
         isAuthEndpoint(originalRequest.url)
@@ -133,21 +129,27 @@ export function setupInterceptors(api) {
       }
 
       originalRequest._retry = true
-      let accessToken
-      
-      try {
-        accessToken = await refreshAccessToken(api)
-      } catch (refreshError) {
-        useAuthStore.getState().clearAuth()
 
+      try {
+        const accessToken = await refreshAccessToken(api)
+
+        originalRequest.headers = originalRequest.headers ?? {}
+        originalRequest.headers.Authorization = `Bearer ${accessToken}`
+
+        return api(originalRequest)
+      } catch (refreshError) {
+        const refreshCode = refreshError?.apiError?.code
+
+        // Chỉ xóa phiên khi backend xác nhận refresh token
+        // không còn hợp lệ hoặc đã bị sử dụng lại.
+        if (INVALID_SESSION_CODES.includes(refreshCode)) {
+          useAuthStore.getState().clearAuth()
+        }
+
+        // Lỗi mạng hoặc 5xx khi refresh không được xem là
+        // bằng chứng refresh token đã mất hiệu lực.
         return Promise.reject(refreshError)
       }
-
-      originalRequest.headers.Authorization = `Bearer ${accessToken}`
-
-      // Gửi lại request ban đầu.
-      // Lỗi của request này không được xem là lỗi refresh.
-      return api(originalRequest)
     },
   )
 }

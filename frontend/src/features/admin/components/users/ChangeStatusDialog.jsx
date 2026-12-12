@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { LoaderCircle } from 'lucide-react'
 
@@ -12,6 +12,8 @@ import TextAreaField from '@/shared/components/common/TextAreaField'
 import UserAvatar from '@/shared/components/common/UserAvatar'
 import { Button } from '@/shared/components/ui/button'
 import { STATUSES } from '@/features/admin/lib/admin'
+
+import { getErrorMessage } from '@/shared/lib/errors/api-error'
 
 const STATUS_TRANSITIONS = {
   ACTIVE: ['ACTIVE', 'LOCKED', 'DISABLED', 'ANONYMIZED'],
@@ -43,7 +45,6 @@ function StatusForm({ user, onSubmit, onClose }) {
     register,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(changeAccountStatusSchema),
@@ -54,8 +55,8 @@ function StatusForm({ user, onSubmit, onClose }) {
     },
   })
 
-  const accountStatus = watch('accountStatus')
-  const understood = watch('understood')
+  const accountStatus = useWatch({ control, name: 'accountStatus' })
+  const understood = useWatch({ control, name: 'understood' })
   const isAnonymize = accountStatus === 'ANONYMIZED'
 
   const canSubmit =
@@ -74,8 +75,10 @@ function StatusForm({ user, onSubmit, onClose }) {
       })
     } catch (err) {
       setApiError(
-        err?.apiError?.message ||
+        getErrorMessage(
+          err,
           'Không thể đổi trạng thái lúc này. Vui lòng thử lại sau.',
+        ),
       )
     }
   }

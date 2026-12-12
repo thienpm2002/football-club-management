@@ -1,6 +1,7 @@
 package com.thienpm.footballclub.audit.dto;
 
 import com.thienpm.footballclub.audit.enums.AuditAction;
+import com.thienpm.footballclub.audit.enums.AuditTargetType;
 import com.thienpm.footballclub.common.request.PaginationRequest;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Positive;
@@ -18,6 +19,8 @@ public class AuditRecordPaginationRequest extends PaginationRequest {
     private String keyword;
 
     private AuditAction action;
+
+    private AuditTargetType targetType;
 
     private LocalDate fromDate;
 

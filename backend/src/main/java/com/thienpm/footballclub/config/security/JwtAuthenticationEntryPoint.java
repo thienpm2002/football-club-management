@@ -34,13 +34,13 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
         if (isAccessTokenExpired(authException)) {
             errorCode = "ACCESS_TOKEN_EXPIRED";
-            message = "Access token has expired";
+            message = "Phiên đăng nhập đã hết hạn.";
         } else if (request.getHeader("Authorization") == null) {
             errorCode = "UNAUTHENTICATED";
-            message = "Authentication is required";
+            message = "Vui lòng đăng nhập để tiếp tục.";
         } else {
             errorCode = "INVALID_ACCESS_TOKEN";
-            message = "Invalid access token";
+            message = "Token xác thực không hợp lệ.";
         }
 
         ApiErrorResponse errorResponse = new ApiErrorResponse(

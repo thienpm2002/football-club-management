@@ -5,24 +5,16 @@ import ManagementPageHeader from '@/shared/components/management/ManagementPageH
 import AuditActionIcon from '@/features/admin/components/audit/AuditActionIcon'
 import DataLoadError from '@/shared/components/common/DataLoadError'
 import ManagementStatCard from '@/shared/components/management/ManagementStatCard'
-import useAsyncData from '@/shared/hooks/useAsyncData'
-import adminDashboardService from '@/features/admin/services/admin-dashboard.service'
-import auditRecordService from '@/features/admin/services/auditRecord.service'
 import { AUDIT_ACTIONS } from '@/features/admin/lib/admin'
 import { formatRelativeTime } from '@/shared/lib/utils'
 import { ROUTES } from '@/routes/paths'
+import useAdminDashboard from '@/features/admin/hooks/useAdminDashboard'
+import useRecentAuditRecords from '@/features/admin/hooks/useRecentAuditRecords'
 
 function DashboardPage() {
-  const stats = useAsyncData(
-    () => adminDashboardService.getSummary(),
-    'dashboard-summary',
-  )
-
-  const recent = useAsyncData(
-    () => auditRecordService.recent(5),
-    'recent-audit-records',
-  )
-
+  const stats = useAdminDashboard()
+  const recent = useRecentAuditRecords(5)
+  
   const data = stats.data
 
   const activeRate =

@@ -60,12 +60,12 @@ function UserFilters({ search, onSearchChange, values, onChange, canReset, onRes
       </div>
 
       <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-        <Button type="button" variant="soft" size="lg" disabled={!canReset} onClick={onReset}>
+        <Button type="button" variant="soft" size="lg" className="h-10" disabled={!canReset} onClick={onReset}>
           <RotateCcw />
           Đặt lại
         </Button>
-
-        <Button type="button" variant="outline" size="icon-lg" aria-label="Làm mới danh sách" onClick={onRefresh}>
+ 
+        <Button type="button" variant="outline" size="icon-lg" className="size-10" aria-label="Làm mới danh sách" onClick={onRefresh}>
           <RefreshCw className={isFetching ? 'animate-spin' : undefined} />
         </Button>
       </div>

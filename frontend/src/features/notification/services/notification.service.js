@@ -1,27 +1,45 @@
-import { MOCK_NOTIFICATIONS } from '@/features/notification/lib/mockNotifications'
+import api from '@/api/axios'
 
-const wait = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms))
-
-// Mock: nhớ trạng thái đã đọc trong bộ nhớ. Khi có API thì bỏ biến này.
-const readIds = new Set(MOCK_NOTIFICATIONS.filter((item) => item.read).map((item) => item.id))
+function unwrapData(response) {
+  return response?.data ?? response
+}
 
 const notificationService = {
-  // TODO: const res = await api.get('/notifications'); return res.data
-  async list() {
-    await wait()
-    return MOCK_NOTIFICATIONS.map((item) => ({ ...item, read: readIds.has(item.id) }))
+  // Lấy danh sách thông báo theo cursor.
+  async list({ size = 10, cursor = null } = {}) {
+    const params = { size }
+
+    if (cursor) {
+      params.cursorCreatedAt = cursor.createdAt
+      params.cursorId = cursor.id
+    }
+
+    const response = await api.get('/notifications', { params })
+
+    return unwrapData(response)
   },
 
-  // TODO: await api.patch(`/notifications/${id}/read`)
-  async markAsRead(id) {
-    await wait(100)
-    readIds.add(id)
+  // Lấy tổng số thông báo chưa đọc của người dùng hiện tại.
+  async getUnreadCount() {
+    const response = await api.get('/notifications/unread-count')
+
+    return unwrapData(response)
   },
 
-  // TODO: await api.patch('/notifications/read-all')
+  // Đánh dấu một thông báo đã đọc.
+  async markAsRead(notificationId) {
+    const response = await api.patch(
+      `/notifications/${notificationId}/read`,
+    )
+
+    return unwrapData(response)
+  },
+
+  // Đánh dấu tất cả thông báo đã đọc.
   async markAllAsRead() {
-    await wait(100)
-    MOCK_NOTIFICATIONS.forEach((item) => readIds.add(item.id))
+    const response = await api.patch('/notifications/read-all')
+
+    return unwrapData(response)
   },
 }
 

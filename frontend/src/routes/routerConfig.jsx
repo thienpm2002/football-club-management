@@ -23,6 +23,17 @@ import MediaPage from '@/features/media/pages/MediaPage'
 
 import AccountPage from '@/features/user/pages/AccountPage'
 
+import MembershipRequestHistoryPage from '@/features/membership/pages/MembershipRequestHistoryPage'
+
+import MembershipMembersPage from '@/features/membership/pages/MembershipMembersPage'
+
+
+import ManagerLayout from '@/features/manager/layouts/ManagerLayout'
+import MembershipRequestsPage from '@/features/manager/pages/MembershipRequestsPage'
+import ManagerDashboardPage from '@/features/manager/pages/ManagerDashboardPage'
+import ManagerMembersPage from '@/features/manager/pages/ManagerMembersPage'
+import ManagerMemberHistoryPage from '@/features/manager/pages/ManagerMemberHistoryPage'
+
 import AdminLayout from '@/features/admin/layouts/AdminLayout'
 import DashboardPage from '@/features/admin/pages/DashboardPage'
 import UsersPage from '@/features/admin/pages/UsersPage'
@@ -66,7 +77,25 @@ const router = createBrowserRouter([
     children: [
       {
         element: <PublicLayout />,
-        children: [{ path: ROUTES.ACCOUNT, element: <AccountPage /> }],
+        children: [
+          { path: ROUTES.ACCOUNT, element: <AccountPage /> },
+          { path: ROUTES.MEMBERSHIP_REQUEST_HISTORY, element: <MembershipRequestHistoryPage /> },
+        ],
+      },
+    ],
+  },
+
+  {
+    element: <ProtectedRoute requireActiveMembership />,
+    children: [
+      {
+        element: <PublicLayout />,
+        children: [
+          {
+            path: ROUTES.MEMBERSHIP_MEMBERS,
+            element: <MembershipMembersPage />,
+          },
+        ],
       },
     ],
   },
@@ -83,6 +112,23 @@ const router = createBrowserRouter([
           { path: ROUTES.ADMIN_USERS, element: <UsersPage /> },
           { path: ROUTES.ADMIN_AUDIT_LOGS, element: <AuditLogsPage /> },
           // { path: ROUTES.ADMIN_MONITORING, element: <MonitoringPage /> },
+        ],
+      },
+    ],
+  },
+
+  {
+    path: ROUTES.MANAGER,
+    element: <ProtectedRoute allowedRoles={['CLUB_MANAGER']} />,
+    children: [
+      {
+        element: <ManagerLayout />,
+        children: [
+          { index: true, element: <Navigate to={ROUTES.MANAGER_DASHBOARD} replace /> },
+          { path: ROUTES.MANAGER_DASHBOARD, element: <ManagerDashboardPage /> },
+          { path: ROUTES.MANAGER_MEMBERSHIP_REQUESTS, element: <MembershipRequestsPage /> },
+          { path: ROUTES.MANAGER_MEMBERS, element: <ManagerMembersPage /> },
+          { path: ROUTES.MANAGER_MEMBER_HISTORY, element: <ManagerMemberHistoryPage /> },
         ],
       },
     ],

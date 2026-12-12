@@ -16,7 +16,6 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 
 @Slf4j
 @Component
@@ -167,7 +166,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
         ApiErrorResponse errorResponse = new ApiErrorResponse(
                 false,
-                "Too many requests. Please try again later.",
+                "Bạn đã thực hiện quá nhiều yêu cầu. Vui lòng thử lại sau.",
                 "TOO_MANY_REQUESTS",
                 List.of(),
                 Instant.now(),

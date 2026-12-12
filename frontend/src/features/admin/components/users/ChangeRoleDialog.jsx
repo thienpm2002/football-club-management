@@ -9,6 +9,8 @@ import UserAvatar from '@/shared/components/common/UserAvatar'
 import { Button } from '@/shared/components/ui/button'
 import { ROLES, ROLE_VALUES } from '@/features/admin/lib/admin'
 
+import { getErrorMessage } from '@/shared/lib/errors/api-error'
+
 const OPTIONS = ROLE_VALUES.map((value) => ({ value, label: ROLES[value].label, description: ROLES[value].description }))
 
 function RoleForm({ user, onSubmit, onClose }) {
@@ -26,7 +28,12 @@ function RoleForm({ user, onSubmit, onClose }) {
     try {
       await onSubmit(role)
     } catch (err) {
-      setError(err?.apiError?.message || 'Không thể đổi vai trò lúc này. Vui lòng thử lại sau.')
+      setError(
+        getErrorMessage(
+          err,
+          'Không thể đổi vai trò lúc này. Vui lòng thử lại sau.',
+        ),
+      )
       setIsSaving(false)
     }
   }

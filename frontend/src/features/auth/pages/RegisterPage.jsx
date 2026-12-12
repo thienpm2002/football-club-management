@@ -17,6 +17,12 @@ import AuthDivider from '@/features/auth/components/AuthDivider'
 import AuthSwitch from '@/features/auth/components/AuthSwitch'
 import GoogleButton from '@/features/auth/components/GoogleButton'
 
+import {
+  applyApiValidationErrors,
+  applyBusinessErrorToForm,
+  getApiErrorCode,
+} from '@/shared/lib/errors/api-error'
+
 function RegisterPage() {
   const navigate = useNavigate()
 
@@ -36,45 +42,6 @@ function RegisterPage() {
       confirmPassword: '',
     },
   })
-
-  function handleValidationError(details) {
-    if (!Array.isArray(details) || details.length === 0) {
-      setError('root.server', {
-        type: 'server',
-        message: 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.',
-      })
-      return
-    }
-
-    const allowedFields = [
-      'email',
-      'password',
-      'displayName',
-      'phone',
-    ]
-
-    let hasFieldError = false
-
-    for (const detail of details) {
-      const { field, message } = detail
-
-      if (allowedFields.includes(field) && message) {
-        setError(field, {
-          type: 'server',
-          message,
-        })
-
-        hasFieldError = true
-      }
-    }
-
-    if (!hasFieldError) {
-      setError('root.server', {
-        type: 'server',
-        message: 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.',
-      })
-    }
-  }
 
   async function onSubmit(data) {
     try {
@@ -105,37 +72,34 @@ function RegisterPage() {
         },
       })
     } catch (error) {
-      const apiError = error.apiError
+      const code = getApiErrorCode(error)
 
-      switch (apiError?.code) {
-        case 'EMAIL_ALREADY_EXISTS':
-          setError('email', {
-            type: 'server',
-            message: 'Email này đã được sử dụng.',
+      if (code === 'EMAIL_ALREADY_EXISTS') {
+        applyBusinessErrorToForm(error, setError, {
+          fieldMap: {
+            EMAIL_ALREADY_EXISTS: 'email',
+          },
         })
-        break
 
-        case 'VALIDATION_ERROR':
-          handleValidationError(apiError.details)
-        break
-
-        case 'TOO_MANY_REQUESTS':
-          setError('root.server', {
-            type: 'server',
-            message:
-              apiError.message ||
-              'Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau.',
-        })
-        break
-
-        default:
-          setError('root.server', {
-            type: 'server',
-            message:
-              apiError?.message ||
-              'Đăng ký thất bại. Vui lòng thử lại sau.',
-        })
+        return
       }
+
+      if (code === 'VALIDATION_ERROR') {
+        applyApiValidationErrors(error, setError, {
+          allowedFields: [
+            'displayName',
+            'email',
+            'phone',
+            'password',
+          ],
+        })
+
+        return
+      }
+
+      applyBusinessErrorToForm(error, setError, {
+        fallbackMessage: 'Đăng ký thất bại. Vui lòng thử lại sau.',
+      })
     }
   }
 

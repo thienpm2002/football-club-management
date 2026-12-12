@@ -4,13 +4,11 @@ import com.thienpm.footballclub.user.dto.AdminDashboardSummaryResponse;
 import com.thienpm.footballclub.user.entity.User;
 import com.thienpm.footballclub.user.enums.AccountStatus;
 import jakarta.persistence.LockModeType;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.data.jpa.repository.Lock;
-import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends
@@ -25,6 +23,7 @@ public interface UserRepository extends
     boolean existsByRole_Name(String roleName);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @EntityGraph(attributePaths = "role")
     @Query("""
     SELECT u FROM User u
     WHERE u.id = :userId
@@ -47,5 +46,7 @@ public interface UserRepository extends
             @Param("activeStatus") AccountStatus activeStatus,
             @Param("restrictedStatuses") Collection<AccountStatus> restrictedStatuses
     );
+
+    List<User> findAllByRole_Name(String roleName);
 
 }

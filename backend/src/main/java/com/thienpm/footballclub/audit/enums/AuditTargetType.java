@@ -1,5 +1,7 @@
 package com.thienpm.footballclub.audit.enums;
 
 public enum AuditTargetType {
-    USER
+    USER,
+    MEMBERSHIP,
+    MEMBERSHIP_REQUEST
 }

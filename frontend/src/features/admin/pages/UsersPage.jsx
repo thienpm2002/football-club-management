@@ -11,15 +11,33 @@ import UserFilters from '@/features/admin/components/users/UserFilters'
 import UsersTable from '@/features/admin/components/users/UsersTable'
 import EmptyState from '@/shared/components/common/EmptyState'
 import { Button } from '@/shared/components/ui/button'
-import useAsyncData from '@/shared/hooks/useAsyncData'
-import useDebouncedValue from '@/shared/hooks/useDebouncedValue'
+
+import useAdminUsers from '@/features/admin/hooks/useAdminUsers'
+import useUserAuditHistory from '@/features/admin/hooks/useUserAuditHistory'
 import useUrlFilters from '@/shared/hooks/useUrlFilters'
-import { DEFAULT_PAGE_SIZE, PAGE_SIZES, ROLES, ROLE_VALUES, STATUSES, STATUS_VALUES, VERIFIED_FILTERS } from '@/features/admin/lib/admin'
-import adminService from '@/features/admin/services/admin.service'
+import useDebouncedValue from '@/shared/hooks/useDebouncedValue'
+
+import {
+  DEFAULT_PAGE_SIZE,
+  PAGE_SIZES,
+  ROLES,
+  ROLE_VALUES,
+  STATUSES,
+  STATUS_VALUES,
+  VERIFIED_FILTERS,
+} from '@/features/admin/lib/admin'
+
 import useAuthStore from '@/features/auth/stores/auth.store'
 import { toast } from '@/shared/stores/toast.store'
 
-const DEFAULTS = { role: 'ALL', accountStatus: 'ALL', verified: 'ALL', page: 1, size: DEFAULT_PAGE_SIZE }
+const DEFAULTS = {
+  role: 'ALL',
+  accountStatus: 'ALL',
+  verified: 'ALL',
+  page: 1,
+  size: DEFAULT_PAGE_SIZE,
+}
+
 const ALLOWED = {
   role: ['ALL', ...ROLE_VALUES],
   accountStatus: ['ALL', ...STATUS_VALUES],
@@ -28,18 +46,14 @@ const ALLOWED = {
 }
 
 function UsersPage() {
+  const [detailOpen, setDetailOpen] = useState(false)
   const currentUser = useAuthStore((state) => state.user)
+
   const filters = useUrlFilters(DEFAULTS, ALLOWED)
   const { role, accountStatus, verified, page, size } = filters.values
 
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebouncedValue(search)
-
-  const [detailUser, setDetailUser] = useState(null)
-  const [detailOpen, setDetailOpen] = useState(false)
-  const [detailLoading, setDetailLoading] = useState(false)
-  const [detailError, setDetailError] = useState(null)
-  const [detailUserId, setDetailUserId] = useState(null)
 
   const [roleUser, setRoleUser] = useState(null)
   const [statusUser, setStatusUser] = useState(null)
@@ -52,24 +66,36 @@ function UsersPage() {
     page,
     pageSize: size,
   }
-  
-  const { data, isLoading, isFetching, error, reload } = useAsyncData(() => adminService.list(params), JSON.stringify(params))
 
-  const items = data?.items ?? []
-  const total = data?.total ?? 0
-  const lastPage = Math.max(1, Math.ceil(total / size))
+  const users = useAdminUsers(params)
 
-  // Đang ở trang không còn dữ liệu (vd: lọc làm ít kết quả đi) thì lùi về trang cuối.
+  const detailHistory = useUserAuditHistory(users.detailUser)
+
+  const lastPage = Math.max(1, Math.ceil(users.total / size))
+
+  // Đang ở trang không còn dữ liệu thì lùi về trang cuối.
   useEffect(() => {
-    if (data && data.items.length === 0 && data.total > 0 && page > lastPage) filters.set({ page: lastPage })
+    if (
+      users.data &&
+      users.items.length === 0 &&
+      users.total > 0 &&
+      page > lastPage
+    ) {
+      filters.set({ page: lastPage })
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, page, lastPage])
+  }, [users.data, page, lastPage])
 
-  const isSelf = (user) => String(user.id) === String(currentUser?.id) || Boolean(currentUser?.email && user.email === currentUser.email)
+  const isSelf = (user) =>
+    String(user.id) === String(currentUser?.id) ||
+    Boolean(currentUser?.email && user.email === currentUser.email)
 
   function handleSearch(value) {
     setSearch(value)
-    if (page !== 1) filters.set({ page: 1 })
+
+    if (page !== 1) {
+      filters.set({ page: 1 })
+    }
   }
 
   function handleReset() {
@@ -77,73 +103,46 @@ function UsersPage() {
     filters.reset()
   }
 
-  // Dùng chung sau khi đổi vai trò / trạng thái thành công.
-  function afterUpdate(updated, message) {
+  function afterUpdate(message) {
     toast.success('Cập nhật thành công', message)
-
-    setDetailUser((current) =>
-      current && String(current.id) === String(updated.id)
-        ? { ...current, ...updated }
-        : current,
-    )
-
-    reload()
   }
 
-  async function loadUserDetails(userId) {
-    setDetailLoading(true)
-    setDetailError(null)
-    setDetailUser(null)
-
-    try {
-      const user = await adminService.getDetailsUser(userId)
-      setDetailUser(user)
-    } catch (error) {
-      setDetailError(error)
-    } finally {
-      setDetailLoading(false)
-    }
-  }
-
-  async function handleViewDetails(user) {
-    setDetailUserId(user.id)
+  function handleViewDetails(user) {
     setDetailOpen(true)
-
-    await loadUserDetails(user.id)
+    users.openDetails(user.id)
   }
 
   function handleCloseDetails() {
     setDetailOpen(false)
-    setDetailUser(null)
-    setDetailError(null)
-    setDetailUserId(null)
-  }
-
-  function handleRetryDetails() {
-    if (detailUserId) {
-      loadUserDetails(detailUserId)
-    }
+    users.closeDetails()
   }
 
   async function submitRole(nextRole) {
-    const updated = await adminService.changeRole(roleUser.id, nextRole)
+    const updated = await users.changeRole(roleUser.id, nextRole)
+
     setRoleUser(null)
-    afterUpdate(updated, `${updated.displayName} hiện có vai trò ${ROLES[updated.role].label}.`)
+
+    afterUpdate(
+      `${updated.displayName} hiện có vai trò ${ROLES[updated.role].label}.`,
+    )
   }
 
   async function submitStatus(values) {
-    const updated = await adminService.changeStatus(statusUser.id, values)
+    const updated = await users.changeStatus(statusUser.id, values)
+
     setStatusUser(null)
 
     afterUpdate(
-      updated,
       values.accountStatus === 'ANONYMIZED'
         ? 'Đã ẩn danh tài khoản.'
         : `Tài khoản ${updated.displayName} chuyển sang "${STATUSES[updated.accountStatus].label}".`,
     )
   }
 
-  const isEmpty = !isLoading && !error && items.length === 0
+  const isEmpty =
+    !users.isLoading &&
+    !users.error &&
+    users.items.length === 0
 
   return (
     <>
@@ -151,9 +150,9 @@ function UsersPage() {
         title="Người dùng"
         description="Quản lý tài khoản, vai trò và trạng thái của thành viên câu lạc bộ."
         actions={
-          data && (
+          users.data && (
             <span className="rounded-full bg-surface-container px-3.5 py-1.5 text-label-md font-semibold text-on-surface-variant">
-              {total} tài khoản
+              {users.total} tài khoản
             </span>
           )
         }
@@ -166,14 +165,14 @@ function UsersPage() {
         onChange={filters.set}
         canReset={filters.isFiltered || search !== ''}
         onReset={handleReset}
-        onRefresh={reload}
-        isFetching={isFetching}
+        onRefresh={users.reload}
+        isFetching={users.isFetching}
       />
 
       <div className="w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-surface-dim/60 bg-card shadow-sm">
-        {error ? (
+        {users.error ? (
           <div className="p-6">
-            <DataLoadError onRetry={reload} />
+            <DataLoadError onRetry={users.reload} />
           </div>
         ) : isEmpty ? (
           <div className="p-6">
@@ -191,18 +190,19 @@ function UsersPage() {
         ) : (
           <>
             <UsersTable
-              items={items}
-              isLoading={isLoading}
-              isFetching={isFetching}
+              items={users.items}
+              isLoading={users.isLoading}
+              isFetching={users.isFetching}
               isSelf={isSelf}
               onView={handleViewDetails}
               onChangeRole={setRoleUser}
               onChangeStatus={setStatusUser}
             />
+
             <DataTablePagination
               page={page}
               pageSize={size}
-              total={total}
+              total={users.total}
               pageSizes={PAGE_SIZES}
               noun="tài khoản"
               onPageChange={(next) => filters.set({ page: next })}
@@ -214,17 +214,28 @@ function UsersPage() {
 
       <UserDetailDrawer
         open={detailOpen}
-        user={detailUser}
-        isSelf={detailUser ? isSelf(detailUser) : false}
-        loading={detailLoading}
-        error={detailError}
-        onRetry={handleRetryDetails}
+        user={users.detailUser}
+        isSelf={users.detailUser ? isSelf(users.detailUser) : false}
+        loading={users.detailLoading}
+        error={users.detailError}
+        history={detailHistory}
+        onRetry={users.retryDetails}
         onClose={handleCloseDetails}
         onChangeRole={setRoleUser}
         onChangeStatus={setStatusUser}
       />
-      <ChangeRoleDialog user={roleUser} onSubmit={submitRole} onClose={() => setRoleUser(null)} />
-      <ChangeStatusDialog user={statusUser} onSubmit={submitStatus} onClose={() => setStatusUser(null)} />
+
+      <ChangeRoleDialog
+        user={roleUser}
+        onSubmit={submitRole}
+        onClose={() => setRoleUser(null)}
+      />
+
+      <ChangeStatusDialog
+        user={statusUser}
+        onSubmit={submitStatus}
+        onClose={() => setStatusUser(null)}
+      />
     </>
   )
 }

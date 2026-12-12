@@ -5,7 +5,6 @@ import com.thienpm.footballclub.auth.service.AuthService;
 import com.thienpm.footballclub.common.cookie.RefreshTokenCookieService;
 import com.thienpm.footballclub.common.response.ApiResponse;
 import com.thienpm.footballclub.config.properties.JwtProperties;
-import com.thienpm.footballclub.config.properties.RefreshTokenProperties;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

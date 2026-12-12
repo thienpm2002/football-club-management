@@ -3,13 +3,14 @@ import { ArrowRight } from 'lucide-react'
 import { AuditActionBadge } from '@/features/admin/components/audit/AuditActionIcon'
 import DataLoadError from '@/shared/components/common/DataLoadError'
 import Modal from '@/shared/components/common/Modal'
-import useAsyncData from '@/shared/hooks/useAsyncData'
+
+import useAuditRecordDetail from '@/features/admin/hooks/useAuditRecordDetail'
+
 import {
   CHANGE_FIELD_LABELS,
   formatChangeValue,
   formatDateTime,
 } from '@/features/admin/lib/admin'
-import auditRecordService from '@/features/admin/services/auditRecord.service'
 
 function Field({ label, children }) {
   return (
@@ -23,17 +24,7 @@ function Field({ label, children }) {
 }
 
 function AuditDetailModal({ log, onClose }) {
-  const detail = useAsyncData(
-    () =>
-      log
-        ? auditRecordService.getById(log.id)
-        : Promise.resolve(null),
-    log?.id ?? 'closed',
-  )
-
-  const hasCurrentDetail = detail.data?.id === log?.id
-  const record = hasCurrentDetail ? detail.data : log
-  const isDetailLoading = detail.isFetching && !hasCurrentDetail
+  const detail = useAuditRecordDetail(log)
 
   return (
     <Modal
@@ -47,7 +38,7 @@ function AuditDetailModal({ log, onClose }) {
         <div className="space-y-5">
           {detail.error ? (
             <DataLoadError onRetry={detail.reload} />
-          ) : isDetailLoading || detail.isLoading ? (
+          ) : detail.isLoading ? (
             <div className="space-y-3" aria-busy="true">
               {[0, 1, 2].map((key) => (
                 <div
@@ -60,30 +51,30 @@ function AuditDetailModal({ log, onClose }) {
             <>
               <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Thời gian">
-                  {formatDateTime(record.occurredAt)}
+                  {formatDateTime(detail.record.occurredAt)}
                 </Field>
 
                 <Field label="Hành động">
-                  <AuditActionBadge action={record.action} />
+                  <AuditActionBadge action={detail.record.action} />
                 </Field>
 
                 <Field label="Người thực hiện">
                   <span className="font-semibold">
-                    {record.actor?.displayName ?? 'Không xác định'}
+                    {detail.record.actor?.displayName ?? 'Không xác định'}
                   </span>
                   <span className="block text-xs text-on-surface-variant">
-                    {record.actor?.email ?? '—'}
+                    {detail.record.actor?.email ?? '—'}
                   </span>
                 </Field>
 
                 <Field label="Đối tượng bị tác động">
                   <span className="font-semibold">
-                    {record.target?.displayName ??
-                      record.target?.email ??
-                      `${record.targetType} #${record.targetId}`}
+                    {detail.record.target?.displayName ??
+                      detail.record.target?.email ??
+                      `${detail.record.targetType} #${detail.record.targetId}`}
                   </span>
                   <span className="block text-xs text-on-surface-variant">
-                    {record.targetId}
+                    {detail.record.targetType} {detail.record.targetId}
                   </span>
                 </Field>
               </dl>
@@ -93,9 +84,9 @@ function AuditDetailModal({ log, onClose }) {
                   Nội dung thay đổi
                 </h3>
 
-                {record.changes?.length > 0 ? (
+                {detail.record.changes?.length > 0 ? (
                   <ul className="space-y-2">
-                    {record.changes.map((change, index) => (
+                    {detail.record.changes.map((change, index) => (
                       <li
                         key={`${change.field}-${index}`}
                         className="flex flex-wrap items-center gap-2 rounded-lg bg-surface-container-low p-3 text-body-md"
@@ -125,14 +116,14 @@ function AuditDetailModal({ log, onClose }) {
                 )}
               </section>
 
-              {record.reason && (
+              {detail.record.reason && (
                 <section>
                   <h3 className="mb-2 text-label-md font-bold tracking-wider text-on-surface uppercase">
                     Lý do / ghi chú
                   </h3>
 
                   <p className="rounded-lg bg-surface-container-low p-3 text-body-md text-on-surface">
-                    {record.reason}
+                    {detail.record.reason}
                   </p>
                 </section>
               )}

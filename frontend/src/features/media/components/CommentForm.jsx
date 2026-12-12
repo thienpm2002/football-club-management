@@ -7,6 +7,8 @@ import { Button, buttonVariants } from '@/shared/components/ui/button'
 import { COMMENT_MAX_LENGTH } from '@/features/media/lib/media'
 import { ROUTES } from '@/routes/paths'
 
+import { getErrorMessage } from '@/shared/lib/errors/api-error'
+
 // Khách chưa đăng nhập chỉ thấy lời mời đăng nhập. onSubmit(content) trả Promise.
 function CommentForm({ canComment, onSubmit }) {
   const [content, setContent] = useState('')
@@ -35,8 +37,13 @@ function CommentForm({ canComment, onSubmit }) {
     try {
       await onSubmit(value)
       setContent('')
-    } catch {
-      setError('Không thể gửi bình luận lúc này. Vui lòng thử lại.')
+    } catch (error) {
+      setError(
+        getErrorMessage(
+          error,
+          'Không thể gửi bình luận lúc này. Vui lòng thử lại.',
+        ),
+      )
     } finally {
       setIsPosting(false)
     }

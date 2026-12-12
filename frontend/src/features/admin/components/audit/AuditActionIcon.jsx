@@ -1,4 +1,11 @@
-import { LockKeyhole, UserCog } from 'lucide-react'
+import {
+  UserCog,
+  LockKeyhole,
+  UserCheck,
+  UserX,
+  LogOut,
+  UserMinus,
+} from 'lucide-react'
 
 import { AUDIT_ACTIONS } from '@/features/admin/lib/admin'
 import { cn } from '@/shared/lib/utils'
@@ -12,6 +19,26 @@ const META = {
   USER_ACCOUNT_STATUS_CHANGED: {
     icon: LockKeyhole,
     tone: 'bg-tertiary-container/10 text-tertiary-container',
+  },
+
+  MEMBERSHIP_REQUEST_APPROVED: {
+    icon: UserCheck,
+    tone: 'bg-green-100 text-green-700',
+  },
+
+  MEMBERSHIP_REQUEST_REJECTED: {
+    icon: UserX,
+    tone: 'bg-error-container/20 text-error',
+  },
+
+  MEMBERSHIP_LEFT: {
+    icon: LogOut,
+    tone: 'bg-secondary-fixed text-on-secondary-fixed-variant',
+  },
+
+  MEMBERSHIP_REMOVED: {
+    icon: UserMinus,
+    tone: 'bg-error-container/20 text-error',
   },
 }
 

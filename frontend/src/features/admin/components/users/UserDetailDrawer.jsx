@@ -10,10 +10,9 @@ import DataLoadError from '@/shared/components/common/DataLoadError'
 import Drawer from '@/shared/components/common/Drawer'
 import UserAvatar from '@/shared/components/common/UserAvatar'
 import { Button } from '@/shared/components/ui/button'
-import useAsyncData from '@/shared/hooks/useAsyncData'
 import { AUDIT_ACTIONS, formatDateTime } from '@/features/admin/lib/admin'
 import { formatRelativeTime } from '@/shared/lib/utils'
-import auditRecordService from '@/features/admin/services/auditRecord.service'
+
 
 function InfoRow({ label, children }) {
   return (
@@ -49,11 +48,9 @@ function DrawerLoading() {
   )
 }
 
-function DrawerBody({ user }) {
+function DrawerBody({ user, history }) {
   const anonymized = user.accountStatus === 'ANONYMIZED'
-  // Tải lại lịch sử khi vai trò/trạng thái vừa đổi.
-  const history = useAsyncData(() => auditRecordService.listByTarget(user.id, 3), `${user.id}:${user.role}:${user.accountStatus}`)
-
+  
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
@@ -151,6 +148,7 @@ function UserDetailDrawer({
   isSelf,
   loading,
   error,
+  history,
   onRetry,
   onClose,
   onChangeRole,
@@ -194,7 +192,7 @@ function UserDetailDrawer({
       ) : error ? (
         <DataLoadError onRetry={onRetry} />
       ) : user ? (
-        <DrawerBody user={user} />
+        <DrawerBody user={user} history={history}/>
       ) : null}
     </Drawer>
   )

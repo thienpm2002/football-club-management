@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { KeyRound, LoaderCircle, RotateCcw } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -8,17 +8,25 @@ import Alert from '@/shared/components/common/Alert'
 import PasswordField from '@/shared/components/common/PasswordField'
 import { Button } from '@/shared/components/ui/button'
 import { changePasswordSchema } from '@/features/user/schemas/user.schema'
-import userService from '@/features/user/services/user.service'
+import useChangePassword from '@/features/user/hooks/useChangePassword'
 import { toast } from '@/shared/stores/toast.store'
-import useAuthStore from '@/features/auth/stores/auth.store'
+
+import {
+  applyApiValidationErrors,
+  applyBusinessErrorToForm,
+  getApiErrorCode,
+} from '@/shared/lib/errors/api-error'
 
 const EMPTY_VALUES = { currentPassword: '', newPassword: '', confirmPassword: '' }
 
 function PasswordForm() {
+
+  const { changePassword } = useChangePassword()
+
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     getValues,
     trigger,
     reset,
@@ -30,48 +38,11 @@ function PasswordForm() {
     defaultValues: EMPTY_VALUES,
   })
 
-  const newPassword = watch('newPassword')
-  const confirmPassword = watch('confirmPassword')
+  const newPassword = useWatch({ control, name: 'newPassword' })
+  const confirmPassword = useWatch({ control, name: 'confirmPassword' })
   const isMatching = Boolean(confirmPassword) && confirmPassword === newPassword
 
   const navigate = useNavigate()
-
-  function handleValidationError(details) {
-    if (!Array.isArray(details) || details.length === 0) {
-      setError('root.server', {
-        type: 'server',
-        message: 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.',
-      })
-      return
-    }
-
-    const allowedFields = [
-      'currentPassword',
-      'newPassword',
-    ]
-
-    let hasFieldError = false
-
-    for (const detail of details) {
-      const { field, message } = detail
-
-      if (allowedFields.includes(field) && message) {
-        setError(field, {
-          type: 'server',
-          message,
-        })
-
-        hasFieldError = true
-      }
-    }
-
-    if (!hasFieldError) {
-      setError('root.server', {
-        type: 'server',
-        message: 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.',
-      })
-    }
-  }
 
   async function onSubmit(data) {
 
@@ -81,37 +52,34 @@ function PasswordForm() {
     }
     
     try {
-      await userService.changePassword(payload)
+      await changePassword(payload)
 
       reset(EMPTY_VALUES)
 
-      // Bắt buộc đăng xuất để người dùng đăng nhập lại bằng mật khẩu mới (nếu không thì token cũ vẫn còn hiệu lực).
-      useAuthStore.getState().clearAuth();
-      navigate('/login');
+      navigate('/login')
 
-      toast.success('Đổi mật khẩu thành công', 'Vui lòng đăng nhập lại với mật khẩu mới.')
+      toast.success(
+        'Đổi mật khẩu thành công',
+        'Vui lòng đăng nhập lại với mật khẩu mới.',
+      )
     } catch (error) {
-      const apiError = error?.apiError
+      const code = getApiErrorCode(error)
 
-      switch (apiError?.code) {
-        case 'INVALID_CURRENT_PASSWORD':
-          setError('currentPassword', { type: 'server', message: 'Mật khẩu hiện tại không chính xác.' })
-          break
+      if (code === 'VALIDATION_ERROR') {
+        applyApiValidationErrors(error, setError, {
+          allowedFields: ['currentPassword', 'newPassword'],
+        })
 
-        case 'PASSWORD_UNCHANGED':
-          setError('newPassword', { type: 'server', message: 'Mật khẩu mới phải khác mật khẩu hiện tại.' })
-          break  
-
-        case 'VALIDATION_ERROR':
-          handleValidationError(apiError.details)
-          break
-
-        default:
-          setError('root.server', {
-            type: 'server',
-            message: apiError?.message || 'Không thể đổi mật khẩu lúc này. Vui lòng thử lại sau.',
-          })
+        return
       }
+
+      applyBusinessErrorToForm(error, setError, {
+        fieldMap: {
+          INVALID_CURRENT_PASSWORD: 'currentPassword',
+          PASSWORD_UNCHANGED: 'newPassword',
+        },
+        fallbackMessage: 'Không thể đổi mật khẩu lúc này. Vui lòng thử lại sau.',
+      })
     }
   }
 
