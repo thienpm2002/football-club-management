@@ -5,6 +5,8 @@ import {
   Users,
   ScrollText,
   Activity,
+  UserPlus,
+  History,
 } from 'lucide-react'
 
 import Logo from '@/shared/components/common/Logo'
@@ -17,6 +19,8 @@ const ICONS = {
   users: Users,
   'audit': ScrollText,
   activity: Activity,
+  'membership-requests': UserPlus,
+  history: History,
 }
 
 // Sidebar dùng chung, nhận cấu hình riêng từ từng khu vực.

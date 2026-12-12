@@ -4,6 +4,7 @@ import { Menu } from 'lucide-react'
 
 import ManagementSidebar from '@/shared/components/management/ManagementSidebar'
 import UserMenu from '@/shared/components/common/UserMenu'
+import NotificationBell from '@/features/notification/components/NotificationBell'
 import Drawer from '@/shared/components/common/Drawer'
 import { SITE } from '@/shared/lib/constants'
 
@@ -30,6 +31,7 @@ function ManagementLayout({
 
       <div className="w-full min-w-0 lg:pl-64">
         <header className="sticky top-0 z-30 flex h-16 w-full min-w-0 items-center justify-between border-b border-surface-dim/50 bg-white/90 px-4 backdrop-blur lg:justify-end lg:px-6">
+          {/* Nút mở sidebar trên mobile */}
           <button
             type="button"
             aria-label={`Mở menu ${sectionTitle}`}
@@ -39,7 +41,12 @@ function ManagementLayout({
             <Menu size={24} />
           </button>
 
-          <UserMenu />
+          {/* Các tiện ích bên phải */}
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <NotificationBell />
+
+            <UserMenu />
+          </div>
         </header>
 
         <main className="w-full min-w-0 px-4 py-6 lg:px-6">

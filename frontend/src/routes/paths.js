@@ -5,6 +5,16 @@ export const ROUTES = {
   MEDIA: '/media',
   ABOUT: '/about',
 
+  MEMBERSHIP_REQUEST_HISTORY: '/membership/requests',
+
+  MEMBERSHIP_MEMBERS: '/membership/members',
+  
+  MANAGER: '/manager',
+  MANAGER_DASHBOARD: '/manager/dashboard',
+  MANAGER_MEMBERSHIP_REQUESTS: '/manager/membership-requests',
+  MANAGER_MEMBERS: '/manager/members',
+  MANAGER_MEMBER_HISTORY: '/manager/member-history',
+
   ACCOUNT: '/account',
   ACCOUNT_SECURITY: '/account?tab=security',
 

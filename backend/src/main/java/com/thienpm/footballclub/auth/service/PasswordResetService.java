@@ -40,7 +40,7 @@ public class PasswordResetService {
         // Lock user row để ngăn chặn các yêu cầu forgot password đồng thời.
         User lockedUser = userRepository.findByIdForUpdate(user.getId())
                 .orElseThrow(() ->
-                        new BusinessException(BusinessErrorCode.RESOURCE_NOT_FOUND)
+                        new BusinessException(BusinessErrorCode.USER_NOT_FOUND)
                 );
 
         if (!lockedUser.isEmailVerified()

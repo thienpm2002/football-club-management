@@ -1,3 +1,4 @@
+
 package com.thienpm.footballclub.common.enums;
 
 import lombok.Getter;
@@ -6,21 +7,18 @@ import org.springframework.http.HttpStatus;
 @Getter
 public enum BusinessErrorCode {
 
+    // Common
+    RESOURCE_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "RESOURCE_NOT_FOUND",
+            "Không tìm thấy tài nguyên yêu cầu."
+    ),
+
     // Authentication
     INVALID_CREDENTIALS(
             HttpStatus.UNAUTHORIZED,
             "INVALID_CREDENTIALS",
             "Email hoặc mật khẩu không chính xác."
-    ),
-    EMAIL_NOT_VERIFIED(
-            HttpStatus.FORBIDDEN,
-            "EMAIL_NOT_VERIFIED",
-            "Email của bạn chưa được xác minh."
-    ),
-    ACCOUNT_DISABLED(
-            HttpStatus.FORBIDDEN,
-            "ACCOUNT_DISABLED",
-            "Tài khoản của bạn đã bị vô hiệu hóa."
     ),
     INVALID_REFRESH_TOKEN(
             HttpStatus.UNAUTHORIZED,
@@ -48,7 +46,14 @@ public enum BusinessErrorCode {
             "Vui lòng đăng nhập để tiếp tục."
     ),
 
-    // Email verification
+    // Authorization
+    FORBIDDEN(
+            HttpStatus.FORBIDDEN,
+            "FORBIDDEN",
+            "Bạn không có quyền thực hiện thao tác này."
+    ),
+
+    // Email Verification
     INVALID_EMAIL_VERIFICATION_TOKEN(
             HttpStatus.BAD_REQUEST,
             "INVALID_EMAIL_VERIFICATION_TOKEN",
@@ -64,8 +69,13 @@ public enum BusinessErrorCode {
             "EMAIL_ALREADY_VERIFIED",
             "Email của bạn đã được xác minh."
     ),
+    EMAIL_NOT_VERIFIED(
+            HttpStatus.FORBIDDEN,
+            "EMAIL_NOT_VERIFIED",
+            "Email của bạn chưa được xác minh."
+    ),
 
-    // Password reset
+    // Password
     INVALID_PASSWORD_RESET_TOKEN(
             HttpStatus.BAD_REQUEST,
             "INVALID_PASSWORD_RESET_TOKEN",
@@ -79,7 +89,7 @@ public enum BusinessErrorCode {
     INVALID_CURRENT_PASSWORD(
             HttpStatus.BAD_REQUEST,
             "INVALID_CURRENT_PASSWORD",
-                    "Mật khẩu hiện tại không chính xác."
+            "Mật khẩu hiện tại không chính xác."
     ),
     PASSWORD_UNCHANGED(
             HttpStatus.BAD_REQUEST,
@@ -87,30 +97,69 @@ public enum BusinessErrorCode {
             "Mật khẩu mới phải khác mật khẩu hiện tại."
     ),
 
-    // Rate Limiting
-    TOO_MANY_REQUESTS(
-            HttpStatus.TOO_MANY_REQUESTS,
-            "TOO_MANY_REQUESTS",
-            "Bạn đã thực hiện quá nhiều yêu cầu. Vui lòng thử lại sau."
-    ),
-
     // User
+    USER_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "USER_NOT_FOUND",
+            "Không tìm thấy người dùng."
+    ),
     EMAIL_ALREADY_EXISTS(
             HttpStatus.CONFLICT,
             "EMAIL_ALREADY_EXISTS",
             "Email này đã được đăng ký."
     ),
-
-    // Admin
+    ACCOUNT_DISABLED(
+            HttpStatus.FORBIDDEN,
+            "ACCOUNT_DISABLED",
+            "Tài khoản của bạn đã bị vô hiệu hóa."
+    ),
     INVALID_ACCOUNT_STATUS(
             HttpStatus.BAD_REQUEST,
             "INVALID_ACCOUNT_STATUS",
             "Trạng thái tài khoản không hợp lệ hoặc không được phép chuyển đổi."
     ),
-    FORBIDDEN(
-            HttpStatus.FORBIDDEN,
-            "FORBIDDEN",
-            "Bạn không có quyền thực hiện thao tác này."
+
+    // Role
+    ROLE_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "ROLE_NOT_FOUND",
+            "Không tìm thấy vai trò."
+    ),
+
+    // Membership Request
+    MEMBERSHIP_REQUEST_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "MEMBERSHIP_REQUEST_NOT_FOUND",
+            "Không tìm thấy yêu cầu tham gia CLB."
+    ),
+    MEMBERSHIP_REQUEST_ALREADY_PENDING(
+            HttpStatus.CONFLICT,
+            "MEMBERSHIP_REQUEST_ALREADY_PENDING",
+            "Bạn đã có yêu cầu tham gia CLB đang chờ xử lý."
+    ),
+    MEMBERSHIP_REQUEST_ALREADY_PROCESSED(
+            HttpStatus.CONFLICT,
+            "MEMBERSHIP_REQUEST_ALREADY_PROCESSED",
+            "Yêu cầu tham gia CLB đã được xử lý."
+    ),
+
+    // Membership
+    MEMBERSHIP_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "MEMBERSHIP_NOT_FOUND",
+            "Không tìm thấy thông tin thành viên."
+    ),
+    USER_ALREADY_ACTIVE_MEMBER(
+            HttpStatus.CONFLICT,
+            "USER_ALREADY_ACTIVE_MEMBER",
+            "Người dùng hiện tại đã tham gia CLB."
+    ),
+
+    // Audit
+    AUDIT_RECORD_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "AUDIT_RECORD_NOT_FOUND",
+            "Không tìm thấy bản ghi nhật ký hoạt động."
     ),
 
     // Storage
@@ -137,11 +186,31 @@ public enum BusinessErrorCode {
             "Hướng sắp xếp không hợp lệ."
     ),
 
-    // Resource not found
-    RESOURCE_NOT_FOUND(
+    // Notification
+    NOTIFICATION_NOT_FOUND(
             HttpStatus.NOT_FOUND,
-            "RESOURCE_NOT_FOUND",
-            "Không tìm thấy tài nguyên yêu cầu."
+            "NOTIFICATION_NOT_FOUND",
+            "Không tìm thấy thông báo."
+    ),
+
+    INVALID_NOTIFICATION_CURSOR(
+            HttpStatus.BAD_REQUEST,
+            "INVALID_NOTIFICATION_CURSOR",
+            "Cursor thông báo không hợp lệ."
+    ),
+
+    INVALID_NOTIFICATION_PAGE_SIZE(
+            HttpStatus.BAD_REQUEST,
+            "INVALID_NOTIFICATION_PAGE_SIZE",
+            "Số lượng thông báo mỗi lần tải phải từ 1 đến 50."
+    ),
+
+
+    // Rate Limiting
+    TOO_MANY_REQUESTS(
+            HttpStatus.TOO_MANY_REQUESTS,
+            "TOO_MANY_REQUESTS",
+            "Bạn đã thực hiện quá nhiều yêu cầu. Vui lòng thử lại sau."
     );
 
     private final HttpStatus status;
@@ -158,5 +227,3 @@ public enum BusinessErrorCode {
         this.message = message;
     }
 }
-
-

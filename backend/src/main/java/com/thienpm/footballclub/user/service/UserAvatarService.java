@@ -62,7 +62,7 @@ public class UserAvatarService {
         }
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(BusinessErrorCode.RESOURCE_NOT_FOUND));
+                .orElseThrow(() -> new BusinessException(BusinessErrorCode.USER_NOT_FOUND));
 
         String oldKey = user.getAvatarStorageKey();
         user.setAvatarStorageKey(key);
@@ -86,7 +86,7 @@ public class UserAvatarService {
     public AvatarResponse removeAvatar(Long userId) {
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(BusinessErrorCode.RESOURCE_NOT_FOUND));
+                .orElseThrow(() -> new BusinessException(BusinessErrorCode.USER_NOT_FOUND));
 
         String key = user.getAvatarStorageKey();
         user.setAvatarStorageKey(null);

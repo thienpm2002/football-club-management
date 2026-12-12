@@ -1,7 +1,6 @@
 package com.thienpm.footballclub.user.controller;
 
 import com.thienpm.footballclub.common.cookie.RefreshTokenCookieService;
-import com.thienpm.footballclub.common.request.PaginationRequest;
 import com.thienpm.footballclub.common.response.ApiResponse;
 import com.thienpm.footballclub.common.response.PaginatedData;
 import com.thienpm.footballclub.common.response.PaginationMetadata;

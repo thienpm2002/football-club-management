@@ -47,7 +47,7 @@ function UserCard({ user, self, onView, onChangeRole, onChangeStatus }) {
           <p className="wrap-break-word text-body-md font-semibold text-on-surface">
             {user.displayName}
             {self && (
-              <span className="ml-2 inline-block rounded bg-primary-soft px-1.5 py-0.5 text-[11px] font-bold text-primary">
+              <span className="ml-2 inline-block rounded bg-primary-soft px-1.5 py-0.5 text-label-sm font-bold text-primary">
                 Bạn
               </span>
             )}
@@ -174,7 +174,7 @@ function UsersTable({
                           <p className="truncate text-body-md font-semibold text-on-surface">
                             {user.displayName}
                             {self && (
-                              <span className="ml-2 rounded bg-primary-soft px-1.5 py-0.5 text-[11px] font-bold text-primary">
+                              <span className="ml-2 rounded bg-primary-soft px-1.5 py-0.5 text-label-sm font-bold text-primary">
                                 Bạn
                               </span>
                             )}

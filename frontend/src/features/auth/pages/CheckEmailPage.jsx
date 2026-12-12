@@ -17,6 +17,8 @@ import AuthBackLink from '@/features/auth/components/AuthBackLink'
 import AuthCard from '@/features/auth/components/AuthCard'
 import AuthStatus from '@/features/auth/components/AuthStatus'
 
+import { getErrorMessage } from '@/shared/lib/errors/api-error'
+
 function CheckEmailPage() {
   const location = useLocation()
   const email = location.state?.email || ''
@@ -26,6 +28,7 @@ function CheckEmailPage() {
 
   const [feedback, setFeedback] = useState(null)
   const [isResending, setIsResending] = useState(false)
+  const [feedbackMessage, setFeedbackMessage] = useState('')
 
   const {
     remainingSeconds: cooldownSeconds,
@@ -38,7 +41,8 @@ function CheckEmailPage() {
 
     setIsResending(true)
     setFeedback(null)
-
+    setFeedbackMessage('')
+    
     try {
       await authService.resendVerificationEmail(email)
 
@@ -46,6 +50,12 @@ function CheckEmailPage() {
       startCooldown()
     } catch (error) {
       setFeedback({ type: 'error' })
+      setFeedbackMessage(
+        getErrorMessage(
+          error,
+          'Vui lòng thử lại sau.',
+        ),
+      )
     } finally {
       setIsResending(false)
     }
@@ -83,7 +93,7 @@ function CheckEmailPage() {
           onClose={closeFeedback}
           className="mb-6"
         >
-          Vui lòng thử lại sau.
+          {feedbackMessage || 'Vui lòng thử lại sau.'}
         </Alert>
       )}
 

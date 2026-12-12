@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   AlertCircle,
@@ -25,6 +25,12 @@ import AuthStatus from '@/features/auth/components/AuthStatus'
 import AuthSwitch from '@/features/auth/components/AuthSwitch'
 import PasswordStrength from '@/features/auth/components/PasswordStrength'
 
+import {
+  applyApiValidationErrors,
+  getApiErrorCode,
+  getErrorMessage,
+} from '@/shared/lib/errors/api-error'
+
 function ResetPasswordPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const token = searchParams.get('token')
@@ -35,7 +41,7 @@ function ResetPasswordPage() {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setError,
     clearErrors,
     formState: { errors, isSubmitting },
@@ -48,7 +54,11 @@ function ResetPasswordPage() {
     },
   })
 
-  const password = watch('password', '')
+  const password = useWatch({
+    control,
+    name: 'password',
+    defaultValue: '',
+  })
 
   async function onSubmit(data) {
     if (!token) {
@@ -71,54 +81,36 @@ function ResetPasswordPage() {
       // Remove token from the URL after successful reset.
       setSearchParams({}, { replace: true })
     } catch (error) {
-      const apiError = error?.apiError
+      const code = getApiErrorCode(error)
 
-      switch (apiError?.code) {
-        case 'PASSWORD_RESET_TOKEN_EXPIRED':
-          setStatus('expired-token')
-          return
-
-        case 'INVALID_PASSWORD_RESET_TOKEN':
-          setStatus('invalid-token')
-          return
-
-        case 'VALIDATION_ERROR': {
-          const fieldErrors = apiError.details
-
-          if (Array.isArray(fieldErrors) && fieldErrors.length > 0) {
-            fieldErrors.forEach((fieldError) => {
-              const field = fieldError.field
-
-              if (field === 'newPassword' || field === 'password') {
-                setError('password', {
-                  type: 'server',
-                  message:
-                    fieldError.message ||
-                    'Mật khẩu không hợp lệ.',
-                })
-              } else {
-                setSubmitError(
-                  fieldError.message ||
-                    'Dữ liệu gửi lên không hợp lệ.',
-                )
-              }
-            })
-          } else {
-            setSubmitError(
-              apiError.message ||
-                'Dữ liệu gửi lên không hợp lệ.',
-            )
-          }
-
-          return
-        }
-
-        default:
-          setSubmitError(
-            apiError?.message ||
-              'Đã xảy ra lỗi khi đặt lại mật khẩu. Vui lòng thử lại sau.',
-          )
+      if (code === 'PASSWORD_RESET_TOKEN_EXPIRED') {
+        setStatus('expired-token')
+        return
       }
+
+      if (code === 'INVALID_PASSWORD_RESET_TOKEN') {
+        setStatus('invalid-token')
+        return
+      }
+
+      if (code === 'VALIDATION_ERROR') {
+        applyApiValidationErrors(error, setError, {
+          allowedFields: ['password'],
+          fieldMap: {
+            newPassword: 'password',
+          },
+          rootField: 'root.server',
+        })
+
+        return
+      }
+
+      setSubmitError(
+        getErrorMessage(
+          error,
+          'Đã xảy ra lỗi khi đặt lại mật khẩu. Vui lòng thử lại sau.',
+        ),
+      )
     }
   }
 
@@ -215,7 +207,11 @@ function ResetPasswordPage() {
           />
 
           {/* API Error */}
-          {submitError && <Alert showIcon>{submitError}</Alert>}
+          {(submitError || errors.root?.server) && (
+            <Alert showIcon>
+              {submitError || errors.root.server.message}
+            </Alert>
+          )}
 
           {/* Submit */}
           <Button type="submit" size="cta" className="w-full" disabled={isSubmitting}>

@@ -7,10 +7,13 @@ import com.thienpm.footballclub.auth.enums.SessionRevokeReason;
 import com.thienpm.footballclub.auth.service.UserSessionService;
 import com.thienpm.footballclub.common.enums.BusinessErrorCode;
 import com.thienpm.footballclub.common.exception.BusinessException;
-import com.thienpm.footballclub.common.request.PaginationRequest;
 import com.thienpm.footballclub.common.util.PaginationHelper;
+import com.thienpm.footballclub.membership.entity.Membership;
 import com.thienpm.footballclub.membership.enums.MembershipStatus;
 import com.thienpm.footballclub.membership.repository.MembershipRepository;
+import com.thienpm.footballclub.notification.enums.NotificationResourceType;
+import com.thienpm.footballclub.notification.enums.NotificationType;
+import com.thienpm.footballclub.notification.service.NotificationService;
 import com.thienpm.footballclub.storage.MediaKind;
 import com.thienpm.footballclub.storage.StorageService;
 import com.thienpm.footballclub.user.dto.*;
@@ -35,6 +38,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 @Slf4j
@@ -47,6 +51,7 @@ public class UserService {
 
     private final UserSessionService userSessionService;
     private final AuditRecordService auditRecordService;
+    private final NotificationService notificationService;
 
     private final StorageService storage;
 
@@ -64,7 +69,7 @@ public class UserService {
     public UserResponse getMe(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(
-                        BusinessErrorCode.RESOURCE_NOT_FOUND
+                        BusinessErrorCode.USER_NOT_FOUND
                 ));
 
         return new UserResponse(
@@ -85,7 +90,7 @@ public class UserService {
     ) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(
-                        BusinessErrorCode.RESOURCE_NOT_FOUND
+                        BusinessErrorCode.USER_NOT_FOUND
                 ));
 
         String newDisplayName = request.newDisplayName();
@@ -129,7 +134,7 @@ public class UserService {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(
-                        BusinessErrorCode.RESOURCE_NOT_FOUND
+                        BusinessErrorCode.USER_NOT_FOUND
                 ));
 
         String currentPassword = request.currentPassword();
@@ -158,8 +163,6 @@ public class UserService {
         log.info("User password changed. userId={}", userId);
     }
 
-
-
     // ==================== Admin ====================
 
     @Transactional(readOnly = true)
@@ -186,7 +189,7 @@ public class UserService {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(
-                        BusinessErrorCode.RESOURCE_NOT_FOUND
+                        BusinessErrorCode.USER_NOT_FOUND
                 ));
 
         return toUserDetailResponse(user, findLatestMembershipStatus(user.getId()));
@@ -198,10 +201,9 @@ public class UserService {
             Long userId,
             UpdateUserRoleRequest request
     ) {
-        // Kiểm tra người dùng hiện tại có quyền không
         User admin = userRepository.findById(adminId)
                 .orElseThrow(() -> new BusinessException(
-                        BusinessErrorCode.RESOURCE_NOT_FOUND
+                        BusinessErrorCode.USER_NOT_FOUND
                 ));
 
         if (!"ADMIN".equals(admin.getRole().getName())) {
@@ -213,21 +215,18 @@ public class UserService {
             throw new BusinessException(BusinessErrorCode.FORBIDDEN);
         }
 
-        // Không thể thay đổi quyền của chính mình
         if (Objects.equals(adminId, userId)) {
-            throw new BusinessException(
-                    BusinessErrorCode.FORBIDDEN
-            );
+            throw new BusinessException(BusinessErrorCode.FORBIDDEN);
         }
 
         Role role = roleRepository.findByName(request.role())
                 .orElseThrow(() -> new BusinessException(
-                        BusinessErrorCode.RESOURCE_NOT_FOUND
+                        BusinessErrorCode.ROLE_NOT_FOUND
                 ));
 
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new BusinessException(
-                        BusinessErrorCode.RESOURCE_NOT_FOUND
+                        BusinessErrorCode.USER_NOT_FOUND
                 ));
 
         boolean roleChanged = !Objects.equals(
@@ -241,35 +240,43 @@ public class UserService {
 
             user.setRole(role);
 
-            //Nếu role mới là CLUB_MANAGER
-            //    -> Gọi MembershipService để đảm bảo user là thành viên ACTIVE
-            //    -> Xử lý MembershipRequest PENDING nếu có
-
-            //Nếu role cũ là CLUB_MANAGER
-            //    -> Chuyển membership ACTIVE sang LEFT
-
-
-            // Thu hồi hết session
             userSessionService.revokeAllSessions(
                     userId,
                     SessionRevokeReason.SECURITY_EVENT
             );
 
-            // Ghi audit
+            String reason = request.reason() == null || request.reason().isBlank()
+                    ? null
+                    : request.reason().trim();
+
             auditRecordService.record(
                     admin,
                     AuditAction.USER_ROLE_CHANGED,
                     AuditTargetType.USER,
                     userId,
-                    request.reason(),
+                    reason,
                     Map.of(
                             "oldRole", oldRole,
                             "newRole", newRole
                     )
             );
+
+            notificationService.createNotification(
+                    user,
+                    admin,
+                    NotificationType.USER_ROLE_CHANGED,
+                    "Vai trò tài khoản đã được thay đổi",
+                    "Vai trò tài khoản của bạn đã được thay đổi từ "
+                            + oldRole + " thành " + newRole + ".",
+                    NotificationResourceType.USER,
+                    userId
+            );
         }
 
-        return toUserDetailResponse(user, findLatestMembershipStatus(userId));
+        return toUserDetailResponse(
+                user,
+                findLatestMembershipStatus(userId)
+        );
     }
 
     @Transactional
@@ -278,9 +285,10 @@ public class UserService {
             Long userId,
             UpdateUserStatusRequest request
     ) {
-        // Kiểm tra người dùng hiện tại có quyền không
         User admin = userRepository.findById(adminId)
-                .orElseThrow(() -> new BusinessException(BusinessErrorCode.RESOURCE_NOT_FOUND));
+                .orElseThrow(() -> new BusinessException(
+                        BusinessErrorCode.USER_NOT_FOUND
+                ));
 
         if (!"ADMIN".equals(admin.getRole().getName())) {
             log.warn(
@@ -291,47 +299,95 @@ public class UserService {
             throw new BusinessException(BusinessErrorCode.FORBIDDEN);
         }
 
-        // không tự đổi trạng thái của mình
-        if (adminId.equals(userId)) {
+        if (Objects.equals(adminId, userId)) {
             throw new BusinessException(BusinessErrorCode.FORBIDDEN);
         }
 
-        AccountStatus target = AccountStatus.fromValue(request.accountStatus());
+        AccountStatus target = AccountStatus.fromValue(
+                request.accountStatus()
+        );
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(BusinessErrorCode.RESOURCE_NOT_FOUND));
+        User user = userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new BusinessException(
+                        BusinessErrorCode.USER_NOT_FOUND
+                ));
 
         AccountStatus current = user.getAccountStatus();
 
-        // Idempotent: trạng thái không đổi thì trả về luôn
+        // Không xử lý nếu trạng thái không thay đổi
         if (current == target) {
-            return toUserDetailResponse(user, findLatestMembershipStatus(userId));
+            return toUserDetailResponse(
+                    user,
+                    findLatestMembershipStatus(userId)
+            );
         }
 
+        // Kiểm tra quy tắc chuyển đổi trạng thái
         if (!current.canTransitionTo(target)) {
-            throw new BusinessException(BusinessErrorCode.INVALID_ACCOUNT_STATUS);
+            throw new BusinessException(
+                    BusinessErrorCode.INVALID_ACCOUNT_STATUS
+            );
         }
+
+        String reason = request.reason() == null || request.reason().isBlank()
+                ? null
+                : request.reason().trim();
 
         user.setAccountStatus(target);
 
         switch (target) {
             case LOCKED -> userSessionService.revokeAllSessions(
-                    userId, SessionRevokeReason.SECURITY_EVENT);
+                    userId,
+                    SessionRevokeReason.SECURITY_EVENT
+            );
 
             case DISABLED -> {
-                leaveActiveMembership(userId);
+                leaveActiveMembership(userId).ifPresent(membership ->
+                        auditRecordService.record(
+                                admin,
+                                AuditAction.MEMBERSHIP_LEFT,
+                                AuditTargetType.MEMBERSHIP,
+                                membership.getId(),
+                                reason,
+                                Map.of(
+                                        "oldStatus", MembershipStatus.ACTIVE.name(),
+                                        "newStatus", MembershipStatus.LEFT.name()
+                                )
+                        )
+                );
+
                 userSessionService.revokeAllSessions(
-                        userId, SessionRevokeReason.ACCOUNT_DISABLED);
+                        userId,
+                        SessionRevokeReason.ACCOUNT_DISABLED
+                );
             }
 
             case ANONYMIZED -> {
                 anonymizeUser(user);
-                leaveActiveMembership(userId);
+                leaveActiveMembership(userId).ifPresent(membership ->
+                        auditRecordService.record(
+                                admin,
+                                AuditAction.MEMBERSHIP_LEFT,
+                                AuditTargetType.MEMBERSHIP,
+                                membership.getId(),
+                                reason,
+                                Map.of(
+                                        "oldStatus", MembershipStatus.ACTIVE.name(),
+                                        "newStatus", MembershipStatus.LEFT.name()
+                                )
+                        )
+                );
+
                 userSessionService.revokeAllSessions(
-                        userId, SessionRevokeReason.ACCOUNT_DISABLED);
+                        userId,
+                        SessionRevokeReason.ACCOUNT_DISABLED
+                );
             }
 
-            case ACTIVE -> { /* không cần xử lý thêm */ }
+            case ACTIVE -> {
+                // Không cần xử lý thêm.
+                // Membership vẫn giữ nguyên trạng thái.
+            }
         }
 
         auditRecordService.record(
@@ -339,14 +395,17 @@ public class UserService {
                 AuditAction.USER_ACCOUNT_STATUS_CHANGED,
                 AuditTargetType.USER,
                 userId,
-                request.reason(),
+                reason,
                 Map.of(
                         "oldStatus", current.name(),
                         "newStatus", target.name()
                 )
         );
 
-        return toUserDetailResponse(user, findLatestMembershipStatus(userId));
+        return toUserDetailResponse(
+                user,
+                findLatestMembershipStatus(userId)
+        );
     }
 
 
@@ -413,13 +472,15 @@ public class UserService {
                 .orElse(null);
     }
 
-    private void leaveActiveMembership(Long userId) {
-        membershipRepository
-                .findFirstByUser_IdOrderByJoinedAtDescIdDesc(userId)
-                .filter(m -> m.getStatus() == MembershipStatus.ACTIVE)
-                .ifPresent(m -> {
-                    m.setStatus(MembershipStatus.LEFT);
-                    m.setLeftAt(LocalDateTime.now());
-                });
+    private Optional<Membership> leaveActiveMembership(Long userId) {
+        return membershipRepository.findByUser_IdAndStatusForUpdate(
+                userId,
+                MembershipStatus.ACTIVE
+        ).map(membership -> {
+            membership.setStatus(MembershipStatus.LEFT);
+            membership.setLeftAt(LocalDateTime.now());
+
+            return membership;
+        });
     }
 }

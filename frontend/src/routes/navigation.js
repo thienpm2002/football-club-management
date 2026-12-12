@@ -7,6 +7,13 @@ export const PUBLIC_NAV_ITEMS = [
   { label: 'Giới thiệu CLB', to: ROUTES.ABOUT },
 ]
 
+export const MANAGER_NAV_ITEMS = [
+  { icon: 'dashboard', label: 'Tổng quan', to: ROUTES.MANAGER_DASHBOARD },
+  { icon: 'membership-requests',label: 'Yêu cầu tham gia CLB',to: ROUTES.MANAGER_MEMBERSHIP_REQUESTS },
+  { icon: 'users', label: 'Quản lý thành viên', to: ROUTES.MANAGER_MEMBERS },
+  { icon: 'history', label: 'Lịch sử thành viên', to: ROUTES.MANAGER_MEMBER_HISTORY },
+]
+
 // key dùng để chọn icon trong AdminSidebar.
 export const ADMIN_NAV_ITEMS = [
   { icon: 'dashboard', label: 'Tổng quan', to: ROUTES.ADMIN_DASHBOARD },

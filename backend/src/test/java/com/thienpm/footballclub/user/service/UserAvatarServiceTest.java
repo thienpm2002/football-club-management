@@ -240,7 +240,7 @@ class UserAvatarServiceTest {
         );
 
         assertEquals(
-                BusinessErrorCode.RESOURCE_NOT_FOUND,
+                BusinessErrorCode.USER_NOT_FOUND,
                 exception.getErrorCode()
         );
 

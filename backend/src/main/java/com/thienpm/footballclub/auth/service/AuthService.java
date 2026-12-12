@@ -415,9 +415,12 @@ public class AuthService {
 
         while (cause != null) {
             if (cause instanceof ConstraintViolationException cve) {
-                return "uk_users_email".equalsIgnoreCase(
-                        cve.getConstraintName()
-                );
+                String constraintName = cve.getConstraintName();
+
+                if (constraintName != null
+                        && constraintName.endsWith("uk_users_email")) {
+                    return true;
+                }
             }
 
             cause = cause.getCause();

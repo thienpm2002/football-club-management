@@ -1,3 +1,5 @@
+import { useCallback } from 'react'
+
 import { Activity, CircleCheck, CircleX, CloudCog, Database, LoaderCircle, Mail, RefreshCw, Server, TriangleAlert } from 'lucide-react'
 
 import ManagementPageHeader from '@/shared/components/management/ManagementPageHeader'
@@ -44,7 +46,12 @@ function ServiceRow({ service, dimmed }) {
 
 function MonitoringPage() {
   // Tự kiểm tra khi mở trang; bấm "Kiểm tra lại" để chạy lại.
-  const { data, isLoading, isFetching, error, reload } = useAsyncData(() => monitoringService.check(), 'health')
+  const fetchHealth = useCallback(
+    () => monitoringService.check(),
+    [],
+  )
+
+  const { data, isLoading, isFetching, error, reload } = useAsyncData(fetchHealth, 'health')
 
   const overall = data ? getOverallHealth(data.services) : null
   const banner = error ? BANNER.down : overall ? BANNER[overall] : null

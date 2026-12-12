@@ -6,12 +6,20 @@ import Alert from '@/shared/components/common/Alert'
 import TextField from '@/shared/components/common/TextField'
 import { Button } from '@/shared/components/ui/button'
 import { updateProfileSchema } from '@/features/user/schemas/user.schema'
-import userService from '@/features/user/services/user.service'
+import useUpdateProfile from '@/features/user/hooks/useUpdateProfile'
 import useAuthStore from '@/features/auth/stores/auth.store'
 import { toast } from '@/shared/stores/toast.store'
 
+import {
+  applyApiValidationErrors,
+  getApiErrorCode,
+  getErrorMessage,
+} from '@/shared/lib/errors/api-error'
+
 function ProfileForm() {
+
   const user = useAuthStore((state) => state.user)
+  const { updateProfile } = useUpdateProfile()
 
   const {
     register,
@@ -28,43 +36,6 @@ function ProfileForm() {
     },
   })
 
-   function handleValidationError(details) {
-    if (!Array.isArray(details) || details.length === 0) {
-      setError('root.server', {
-        type: 'server',
-        message: 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.',
-      })
-      return
-    }
-
-    const allowedFields = [
-      'newDisplayName',
-      'newPhone',
-    ]
-
-    let hasFieldError = false
-
-    for (const detail of details) {
-      const { field, message } = detail
-
-      if (allowedFields.includes(field) && message) {
-        setError(field, {
-          type: 'server',
-          message,
-        })
-
-        hasFieldError = true
-      }
-    }
-
-    if (!hasFieldError) {
-      setError('root.server', {
-        type: 'server',
-        message: 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.',
-      })
-    }
-  }
-
   async function onSubmit(data) {
     try {
       const payload = {
@@ -72,26 +43,33 @@ function ProfileForm() {
         newPhone: data.newPhone,
       }
 
-      const updatedUser = await userService.updateProfile(payload)
+      const updatedUser = await updateProfile(payload)
 
-      // Cập nhật store -> tên ở header, menu tài khoản... đổi theo ngay.
-      useAuthStore.getState().setUser(updatedUser)
-      reset({ newDisplayName: updatedUser.displayName, newPhone: updatedUser.phone })
+      reset({
+        newDisplayName: updatedUser.displayName,
+        newPhone: updatedUser.phone,
+      })
 
       toast.success('Thành công', 'Đã cập nhật thông tin cá nhân.')
     } catch (error) {
-      const apiError = error?.apiError
+      if (getApiErrorCode(error) === 'VALIDATION_ERROR') {
+        applyApiValidationErrors(error, setError, {
+          allowedFields: ['newDisplayName', 'newPhone'],
+        })
 
-      if(apiError?.code === 'VALIDATION_ERROR') {
-        handleValidationError(apiError.details)
-      } else {
-        const message = apiError?.message || 'Không thể lưu thay đổi lúc này. Vui lòng thử lại sau.'
-        setError('root.server', { type: 'server', message })
-        toast.error('Lưu thất bại', message)
+        return
       }
 
+      setError('root.server', {
+        type: 'server',
+        message: getErrorMessage(
+          error,
+          'Không thể lưu thay đổi lúc này. Vui lòng thử lại sau.',
+        ),
+      })
     }
   }
+
 
   return (
     <section className="rounded-xl border border-outline-variant bg-card p-6 shadow-sm sm:p-8">

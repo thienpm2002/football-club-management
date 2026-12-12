@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 // Bộ lọc lưu trên URL. defaults: { role: 'ALL', page: 1, size: 10 }; allowed: { role: ['ALL','ADMIN'] } để loại giá trị lạ.
@@ -19,21 +20,33 @@ function useUrlFilters(defaults, allowed = {}) {
     values[key] = value
   }
 
-  function set(patch) {
+  const set = useCallback((patch) => {
     const next = new URLSearchParams(params)
 
     for (const [key, value] of Object.entries(patch)) {
-      if (String(value) === String(defaults[key])) next.delete(key)
-      else next.set(key, String(value))
+      if (value === undefined || value === null || value === '') {
+        next.delete(key)
+      } else {
+        next.set(key, String(value))
+      }
     }
 
     if (!('page' in patch) && 'page' in defaults) next.delete('page')
     setParams(next)
-  }
+  }, [params, setParams, defaults])
+
+  const reset = useCallback(() => {
+    setParams(new URLSearchParams())
+  }, [setParams])
 
   const isFiltered = Object.keys(defaults).some((key) => key !== 'page' && key !== 'size' && values[key] !== defaults[key])
 
-  return { values, set, reset: () => setParams(new URLSearchParams()), isFiltered }
+  return {
+    values,
+    set,
+    reset,
+    isFiltered,
+  }
 }
 
 export default useUrlFilters
