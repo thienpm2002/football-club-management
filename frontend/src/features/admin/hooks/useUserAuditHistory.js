@@ -6,7 +6,14 @@ import auditRecordService from '@/features/admin/services/auditRecord.service'
 function useUserAuditHistory(user) {
   const query = useQuery({
     queryKey: auditKeys.userHistory(user?.id),
-    queryFn: () => auditRecordService.listByTarget(user.id, 3),
+
+    queryFn: () =>
+      auditRecordService.listByTarget(
+        user.id,
+        3,
+        'USER',
+      ),
+
     enabled: user?.id != null,
   })
 

@@ -5,7 +5,7 @@ import ManagementPageHeader from '@/shared/components/management/ManagementPageH
 import AuditActionIcon from '@/features/admin/components/audit/AuditActionIcon'
 import DataLoadError from '@/shared/components/common/DataLoadError'
 import ManagementStatCard from '@/shared/components/management/ManagementStatCard'
-import { AUDIT_ACTIONS } from '@/features/admin/lib/admin'
+import { AUDIT_ACTIONS, formatAuditTargetType } from '@/features/admin/lib/admin'
 import { formatRelativeTime } from '@/shared/lib/utils'
 import { ROUTES } from '@/routes/paths'
 import useAdminDashboard from '@/features/admin/hooks/useAdminDashboard'
@@ -114,7 +114,7 @@ function DashboardPage() {
                     </span>
                     {' — '}
                     {log.target?.displayName ??
-                      `${log.targetType} #${log.targetId}`}
+                    `${formatAuditTargetType(log.targetType)} #${log.targetId}`}
                   </p>
 
                   <p className="mt-0.5 text-body-sm text-on-surface-variant">

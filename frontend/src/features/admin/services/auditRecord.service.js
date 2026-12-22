@@ -1,5 +1,9 @@
 import api from '@/api/axios'
-import { AUDIT_ACTIONS } from '@/features/admin/lib/admin'
+
+import {
+  AUDIT_ACTIONS,
+  formatAuditTargetType,
+} from '@/features/admin/lib/admin'
 
 function formatDate(date) {
   const year = date.getFullYear()
@@ -9,82 +13,129 @@ function formatDate(date) {
   return `${year}-${month}-${day}`
 }
 
-// Chuẩn hóa tên field trong changeSummary về tên frontend sử dụng.
 function normalizeChangeField(field) {
-  if (field === 'role') return 'role'
-
-  if (
-    field === 'status' ||
-    field === 'accountStatus' ||
-    field === 'accountstatus'
-  ) {
-    return 'accountStatus'
+  const aliases = {
+    accountstatus: 'accountStatus',
+    periodmonth: 'periodMonth',
+    periodyear: 'periodYear',
+    startat: 'startAt',
+    endat: 'endAt',
+    paymentstatus: 'paymentStatus',
+    contributionstatus: 'contributionStatus',
+    paymentmethod: 'paymentMethod',
+    paymentreference: 'paymentReference',
+    providertransactionid: 'providerTransactionId',
+    expectedamount: 'expectedAmount',
+    receivedamount: 'receivedAmount',
+    expensedate: 'expenseDate',
+    paidbyid: 'paidById',
+    evidenceid: 'evidenceId',
+    contenttype: 'contentType',
+    sizebytes: 'sizeBytes',
+    storagekey: 'storageKey',
   }
 
-  return field.charAt(0).toLowerCase() + field.slice(1)
+  return aliases[field.toLowerCase()] ?? field
 }
 
-// Chuyển { oldRole, newRole, oldStatus, newStatus }
-// thành mảng thay đổi để modal hiển thị.
-function mapChanges(changeSummary = {}) {
-  if (!changeSummary || typeof changeSummary !== 'object') return []
+function isObject(value) {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value)
+  )
+}
 
-  const changes = []
-  const consumedKeys = new Set()
+/**
+ * Chuẩn hóa changeSummary.
+ *
+ * Hỗ trợ:
+ * { amount: { before: 100, after: 200 } }
+ *
+ * { status: { old: 'PENDING', new: 'CONFIRMED' } }
+ *
+ * { amount: 200, note: 'Ghi chú mới' }
+ *
+ * { description: { changed: true } }
+ */
+function mapChanges(changeSummary) {
+  if (!isObject(changeSummary)) return []
 
-  Object.entries(changeSummary).forEach(([key, before]) => {
-    if (!key.startsWith('old')) return
+  return Object.entries(changeSummary).map(([rawField, value]) => {
+    const field = normalizeChangeField(rawField)
 
-    const suffix = key.slice(3)
-    const newKey = `new${suffix}`
+    if (isObject(value)) {
+      const hasBeforeAfter =
+        Object.hasOwn(value, 'before') ||
+        Object.hasOwn(value, 'after')
 
-    if (!Object.prototype.hasOwnProperty.call(changeSummary, newKey)) {
-      return
+      const hasOldNew =
+        Object.hasOwn(value, 'old') ||
+        Object.hasOwn(value, 'new')
+
+      if (hasBeforeAfter || hasOldNew) {
+        return {
+          field,
+
+          before: Object.hasOwn(value, 'before')
+            ? value.before
+            : Object.hasOwn(value, 'old')
+              ? value.old
+              : null,
+
+          after: Object.hasOwn(value, 'after')
+            ? value.after
+            : Object.hasOwn(value, 'new')
+              ? value.new
+              : null,
+        }
+      }
+
+      if (value.changed === true) {
+        return {
+          field,
+          before: null,
+          after: 'Đã thay đổi',
+        }
+      }
+
+      return {
+        field,
+        before: null,
+        after: JSON.stringify(value),
+      }
     }
 
-    changes.push({
-      field: normalizeChangeField(suffix),
-      before,
-      after: changeSummary[newKey],
-    })
-
-    consumedKeys.add(key)
-    consumedKeys.add(newKey)
-  })
-
-  // Giữ lại những trường không nằm trong cặp old/new,
-  // tránh làm mất dữ liệu nếu backend bổ sung field.
-  Object.entries(changeSummary).forEach(([field, value]) => {
-    if (consumedKeys.has(field)) return
-
-    changes.push({
-      field: normalizeChangeField(field),
+    return {
+      field,
       before: null,
       after: value,
-    })
+    }
   })
-
-  return changes
 }
 
 function getTargetName(record) {
   return (
     record.target?.displayName ??
     record.target?.email ??
-    (record.targetId != null
-      ? `${record.targetType ?? 'Đối tượng'} #${record.targetId}`
-      : 'Không xác định')
+    (
+      record.targetId != null
+        ? `${formatAuditTargetType(record.targetType)} #${record.targetId}`
+        : 'Không xác định'
+    )
   )
 }
 
-// DTO danh sách và DTO chi tiết được chuẩn hóa cùng một cấu trúc.
 function mapAuditRecord(record = {}) {
   const actor = record.actor ?? {}
   const target = record.target ?? {}
+
   const changes = mapChanges(record.changeSummary)
 
   const actionLabel =
-    AUDIT_ACTIONS[record.action]?.label ?? record.action ?? 'Hoạt động quản trị'
+    AUDIT_ACTIONS[record.action]?.label ??
+    record.action ??
+    'Hoạt động quản trị'
 
   const targetName = getTargetName(record)
 
@@ -101,14 +152,14 @@ function mapAuditRecord(record = {}) {
       displayName: target.displayName ?? targetName,
     },
 
-    // Tạo mô tả mặc định cho DTO danh sách,
-    // vì AuditRecordResponse không chứa changeSummary.
     summary: changes.length
       ? changes
-          .map(
-            (change) =>
-              `${change.field}: ${change.before ?? '—'} → ${change.after ?? '—'}`,
-          )
+          .map((change) => {
+            const before = change.before ?? '—'
+            const after = change.after ?? '—'
+
+            return `${change.field}: ${before} → ${after}`
+          })
           .join('; ')
       : `${actionLabel} — ${targetName}`,
 
@@ -116,22 +167,36 @@ function mapAuditRecord(record = {}) {
   }
 }
 
+function unwrapData(response) {
+  return response?.data ?? response
+}
+
 const auditRecordService = {
-  // Lấy danh sách nhật ký quản trị.
+  /**
+   * Danh sách nhật ký.
+   */
   async list({
     search = '',
     action = 'ALL',
+    targetType = 'ALL',
     range = '7d',
     page = 1,
     pageSize = 10,
     targetId,
+    fromDate: customFromDate,
+    toDate: customToDate,
   } = {}) {
-    let fromDate
-    let toDate
+    let fromDate = customFromDate
+    let toDate = customToDate
 
-    if (range === '7d' || range === '30d') {
+    if (
+      !fromDate &&
+      !toDate &&
+      (range === '7d' || range === '30d')
+    ) {
       const today = new Date()
       const from = new Date(today)
+
       const days = range === '7d' ? 7 : 30
 
       from.setDate(from.getDate() - days + 1)
@@ -143,27 +208,44 @@ const auditRecordService = {
     const response = await api.get('/audit-records', {
       params: {
         keyword: search.trim() || undefined,
-        action: action === 'ALL' ? undefined : action,
+
+        action:
+          action === 'ALL'
+            ? undefined
+            : action,
+
+        targetType:
+          targetType === 'ALL'
+            ? undefined
+            : targetType,
+
         fromDate,
         toDate,
         targetId,
+
         page: page - 1,
         size: pageSize,
       },
     })
 
-    const result = response.data
+    const result = unwrapData(response)
 
     return {
-      items: (result.items ?? []).map(mapAuditRecord),
-      total: result.pagination.totalElements,
-      totalPages: result.pagination.totalPages,
-      hasNext: result.pagination.hasNext,
-      hasPrevious: result.pagination.hasPrevious,
+      items: (result?.items ?? []).map(mapAuditRecord),
+
+      total: result?.pagination?.totalElements ?? 0,
+
+      totalPages: result?.pagination?.totalPages ?? 0,
+
+      hasNext: result?.pagination?.hasNext ?? false,
+
+      hasPrevious: result?.pagination?.hasPrevious ?? false,
     }
   },
 
-  // Lấy các hoạt động quản trị gần nhất cho Dashboard.
+  /**
+   * Nhật ký gần nhất cho Dashboard.
+   */
   async recent(limit = 5) {
     const result = await this.list({
       range: 'all',
@@ -174,10 +256,18 @@ const auditRecordService = {
     return result.items
   },
 
-  // Lấy lịch sử tác động lên một tài khoản.
-  async listByTarget(userId, limit = 3) {
+  /**
+   * Lịch sử tác động lên một đối tượng.
+   * User Detail sử dụng targetType = USER.
+   */
+  async listByTarget(
+    targetId,
+    limit = 3,
+    targetType = 'USER',
+  ) {
     const result = await this.list({
-      targetId: userId,
+      targetId,
+      targetType,
       range: 'all',
       page: 1,
       pageSize: limit,
@@ -186,11 +276,13 @@ const auditRecordService = {
     return result.items
   },
 
-  // Lấy chi tiết một bản ghi.
+  /**
+   * Chi tiết nhật ký.
+   */
   async getById(id) {
     const response = await api.get(`/audit-records/${id}`)
 
-    return mapAuditRecord(response.data)
+    return mapAuditRecord(unwrapData(response))
   },
 }
 

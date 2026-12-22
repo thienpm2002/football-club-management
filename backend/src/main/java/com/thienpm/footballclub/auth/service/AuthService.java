@@ -7,6 +7,7 @@ import com.thienpm.footballclub.auth.exception.RefreshTokenReuseException;
 import com.thienpm.footballclub.common.enums.BusinessErrorCode;
 import com.thienpm.footballclub.common.exception.BusinessException;
 import com.thienpm.footballclub.common.response.ApiResponse;
+import com.thienpm.footballclub.common.util.UniqueConstraintViolations;
 import com.thienpm.footballclub.config.properties.EmailVerificationProperties;
 import com.thienpm.footballclub.config.properties.JwtProperties;
 import com.thienpm.footballclub.membership.repository.MembershipRepository;
@@ -18,7 +19,6 @@ import com.thienpm.footballclub.user.repository.UserRepository;
 import com.thienpm.footballclub.user.support.AvatarUrlResolver;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -91,7 +91,10 @@ public class AuthService {
         try {
             user = userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException ex) {
-            if (isEmailUniqueViolation(ex)) {
+            if (UniqueConstraintViolations.isViolationOf(
+                    ex,
+                    "uk_users_email"
+            )) {
                 throw new BusinessException(
                         BusinessErrorCode.EMAIL_ALREADY_EXISTS
                 );
@@ -408,24 +411,5 @@ public class AuthService {
 
             throw new BusinessException(BusinessErrorCode.TOO_MANY_REQUESTS);
         }
-    }
-
-    private boolean isEmailUniqueViolation(DataIntegrityViolationException ex) {
-        Throwable cause = ex;
-
-        while (cause != null) {
-            if (cause instanceof ConstraintViolationException cve) {
-                String constraintName = cve.getConstraintName();
-
-                if (constraintName != null
-                        && constraintName.endsWith("uk_users_email")) {
-                    return true;
-                }
-            }
-
-            cause = cause.getCause();
-        }
-
-        return false;
     }
 }

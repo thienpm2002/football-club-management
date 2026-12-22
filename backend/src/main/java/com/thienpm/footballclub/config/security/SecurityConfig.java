@@ -66,6 +66,10 @@ public class SecurityConfig {
                                 "/api/v1/auth/**")
                         .permitAll()
 
+                        .requestMatchers(
+                                "/api/v1/payments/webhooks/sepay"
+                        ).permitAll()
+
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

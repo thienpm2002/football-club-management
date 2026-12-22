@@ -44,3 +44,10 @@ app:
 
   bootstrap-admin:
     enabled: false
+
+sepay:
+  checkout-url: https://pay.sepay.vn/v1/checkout/init
+  api-base-url: https://pgapi.sepay.vn
+  success-url: ${SEPAY_SUCCESS_URL}
+  error-url: ${SEPAY_ERROR_URL}
+  cancel-url: ${SEPAY_CANCEL_URL}

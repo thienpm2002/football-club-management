@@ -1,5 +1,6 @@
 package com.thienpm.footballclub.membership.service;
 
+import com.thienpm.footballclub.audit.dto.AuditTargetSnapshot;
 import com.thienpm.footballclub.audit.enums.AuditAction;
 import com.thienpm.footballclub.audit.enums.AuditTargetType;
 import com.thienpm.footballclub.audit.service.AuditRecordService;
@@ -92,10 +93,15 @@ public class MembershipService {
                 AuditAction.MEMBERSHIP_LEFT,
                 AuditTargetType.MEMBERSHIP,
                 membership.getId(),
+                new AuditTargetSnapshot(
+                        membership.getUser().getDisplayName(),
+                        membership.getUser().getEmail(),
+                        membership.getStatus().name()
+                ),
                 null,
                 Map.of(
-                        "oldStatus", MembershipStatus.ACTIVE.name(),
-                        "newStatus", MembershipStatus.LEFT.name()
+                        "before", MembershipStatus.ACTIVE.name(),
+                        "after", MembershipStatus.LEFT.name()
                 )
         );
     }
@@ -199,10 +205,15 @@ public class MembershipService {
                 AuditAction.MEMBERSHIP_REMOVED,
                 AuditTargetType.MEMBERSHIP,
                 membership.getId(),
+                new AuditTargetSnapshot(
+                        membership.getUser().getDisplayName(),
+                        membership.getUser().getEmail(),
+                        membership.getStatus().name()
+                ),
                 null,
                 Map.of(
-                        "oldStatus", MembershipStatus.ACTIVE.name(),
-                        "newStatus", MembershipStatus.LEFT.name()
+                        "before", MembershipStatus.ACTIVE.name(),
+                        "after", MembershipStatus.LEFT.name()
                 )
         );
     }

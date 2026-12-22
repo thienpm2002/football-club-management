@@ -1,5 +1,10 @@
 import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import adminKeys from '@/features/admin/queries/admin.keys'
 import auditKeys from '@/features/admin/queries/audit.keys'
@@ -13,6 +18,7 @@ function useAdminUsers(params) {
   const list = useQuery({
     queryKey: adminKeys.userList(params),
     queryFn: () => adminService.list(params),
+    placeholderData: keepPreviousData,
   })
 
   // Chi tiết người dùng

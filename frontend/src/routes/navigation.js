@@ -12,6 +12,7 @@ export const MANAGER_NAV_ITEMS = [
   { icon: 'membership-requests',label: 'Yêu cầu tham gia CLB',to: ROUTES.MANAGER_MEMBERSHIP_REQUESTS },
   { icon: 'users', label: 'Quản lý thành viên', to: ROUTES.MANAGER_MEMBERS },
   { icon: 'history', label: 'Lịch sử thành viên', to: ROUTES.MANAGER_MEMBER_HISTORY },
+  { icon: 'wallet', label: 'Quản lý tài chính', to: ROUTES.MANAGER_FINANCE },
 ]
 
 // key dùng để chọn icon trong AdminSidebar.

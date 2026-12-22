@@ -8,7 +8,6 @@ import {
 } from 'lucide-react'
 
 import useCooldown from '@/features/auth/hooks/useCooldown'
-import authService from '@/features/auth/services/auth.service'
 import { ROUTES } from '@/routes/paths'
 
 import { Button } from '@/shared/components/ui/button'
@@ -17,9 +16,13 @@ import AuthBackLink from '@/features/auth/components/AuthBackLink'
 import AuthCard from '@/features/auth/components/AuthCard'
 import AuthStatus from '@/features/auth/components/AuthStatus'
 
+import useAuthActions from '@/features/auth/hooks/useAuthActions'
+
 import { getErrorMessage } from '@/shared/lib/errors/api-error'
 
 function CheckEmailPage() {
+  const authActions = useAuthActions()
+
   const location = useLocation()
   const email = location.state?.email || ''
   const verificationTokenExpiresIn = location.state?.verificationTokenExpiresIn ?? 1800
@@ -44,7 +47,7 @@ function CheckEmailPage() {
     setFeedbackMessage('')
     
     try {
-      await authService.resendVerificationEmail(email)
+      await authActions.resendVerificationEmail(email)
 
       setFeedback({ type: 'success' })
       startCooldown()

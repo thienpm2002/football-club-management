@@ -5,8 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { LogIn, Mail } from 'lucide-react'
 
 import { loginSchema } from '@/features/auth/schemas/auth.schema'
-import authService from '@/features/auth/services/auth.service'
-import useAuthStore from '@/features/auth/stores/auth.store'
 import { SITE } from '@/shared/lib/constants'
 import { ROUTES } from '@/routes/paths'
 
@@ -20,6 +18,9 @@ import AuthLink from '@/features/auth/components/AuthLink'
 import AuthSwitch from '@/features/auth/components/AuthSwitch'
 import GoogleButton from '@/features/auth/components/GoogleButton'
 
+import useAuthActions from '@/features/auth/hooks/useAuthActions'
+import useAuthStore from '@/features/auth/stores/auth.store'
+
 import {
   applyApiValidationErrors,
   applyBusinessErrorToForm,
@@ -30,6 +31,8 @@ import {
 function LoginPage() {
 
   const navigate = useNavigate()
+
+  const authActions = useAuthActions()
 
   const [unverifiedEmail, setUnverifiedEmail] = useState('')
   const [isResendingVerification, setIsResendingVerification] = useState(false)
@@ -56,7 +59,7 @@ function LoginPage() {
         password: data.password,
       }
 
-      const res = await authService.login(payload)
+      const res = await authActions.login(payload)
 
       useAuthStore.getState().setAuth(
         res.data.user,
@@ -103,7 +106,7 @@ function LoginPage() {
     setResendError('')
 
     try {
-      await authService.resendVerificationEmail(unverifiedEmail)
+      await authActions.resendVerificationEmail(unverifiedEmail)
 
       const deadline = Date.now() + 60 * 1000
 

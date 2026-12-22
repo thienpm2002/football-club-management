@@ -1,5 +1,6 @@
 package com.thienpm.footballclub.user.service;
 
+import com.thienpm.footballclub.audit.dto.AuditTargetSnapshot;
 import com.thienpm.footballclub.audit.enums.AuditAction;
 import com.thienpm.footballclub.audit.enums.AuditTargetType;
 import com.thienpm.footballclub.audit.service.AuditRecordService;
@@ -352,6 +353,7 @@ class UserServiceTest {
                 any(),
                 any(),
                 any(),
+                any(),
                 any()
         );
         verifyNoInteractions(notificationService);
@@ -399,6 +401,11 @@ class UserServiceTest {
                 eq(AuditAction.USER_ROLE_CHANGED),
                 eq(AuditTargetType.USER),
                 eq(2L),
+                eq(new AuditTargetSnapshot(
+                        targetUser.getDisplayName(),
+                        targetUser.getEmail(),
+                        targetUser.getAccountStatus().name()
+                )),
                 isNull(),
                 anyMap()
         );
@@ -561,6 +568,7 @@ class UserServiceTest {
 
     // Trường hợp: Khóa tài khoản thành công.
     // Các session cũ phải bị thu hồi.
+
     @Test
     void updateUserStatus_shouldLockAccountAndRevokeSessions_whenLocked() {
         when(userRepository.findById(1L))
@@ -590,10 +598,15 @@ class UserServiceTest {
                 eq(AuditAction.USER_ACCOUNT_STATUS_CHANGED),
                 eq(AuditTargetType.USER),
                 eq(2L),
+                eq(new AuditTargetSnapshot(
+                        targetUser.getDisplayName(),
+                        targetUser.getEmail(),
+                        AccountStatus.LOCKED.name()
+                )),
                 isNull(),
                 eq(Map.of(
-                        "oldStatus", AccountStatus.ACTIVE.name(),
-                        "newStatus", AccountStatus.LOCKED.name()
+                        "before", AccountStatus.ACTIVE.name(),
+                        "after", AccountStatus.LOCKED.name()
                 ))
         );
 
@@ -602,18 +615,22 @@ class UserServiceTest {
                 eq(AuditAction.MEMBERSHIP_LEFT),
                 eq(AuditTargetType.MEMBERSHIP),
                 anyLong(),
+                any(AuditTargetSnapshot.class),
                 any(),
                 anyMap()
         );
 
-        verify(membershipRepository, never()).findByUser_IdAndStatusForUpdate(
-                2L,
-                MembershipStatus.ACTIVE
-        );
+        verify(membershipRepository, never())
+                .findByUser_IdAndStatusForUpdate(
+                        2L,
+                        MembershipStatus.ACTIVE
+                );
     }
+
 
     // Trường hợp: Vô hiệu hóa tài khoản.
     // Membership ACTIVE chuyển thành LEFT và session bị thu hồi.
+
     @Test
     void updateUserStatus_shouldDisableAccountAndLeaveMembership_whenDisabled() {
         Membership membership = createActiveMembership(targetUser);
@@ -664,10 +681,15 @@ class UserServiceTest {
                 eq(AuditAction.USER_ACCOUNT_STATUS_CHANGED),
                 eq(AuditTargetType.USER),
                 eq(2L),
+                eq(new AuditTargetSnapshot(
+                        targetUser.getDisplayName(),
+                        targetUser.getEmail(),
+                        AccountStatus.DISABLED.name()
+                )),
                 isNull(),
                 eq(Map.of(
-                        "oldStatus", AccountStatus.ACTIVE.name(),
-                        "newStatus", AccountStatus.DISABLED.name()
+                        "before", AccountStatus.ACTIVE.name(),
+                        "after", AccountStatus.DISABLED.name()
                 ))
         );
 
@@ -676,16 +698,23 @@ class UserServiceTest {
                 eq(AuditAction.MEMBERSHIP_LEFT),
                 eq(AuditTargetType.MEMBERSHIP),
                 eq(30L),
+                eq(new AuditTargetSnapshot(
+                        "Test User 2",
+                        "user2@example.com",
+                        "LEFT"
+                )),
                 isNull(),
                 eq(Map.of(
-                        "oldStatus", MembershipStatus.ACTIVE.name(),
-                        "newStatus", MembershipStatus.LEFT.name()
+                        "before", MembershipStatus.ACTIVE.name(),
+                        "after", MembershipStatus.LEFT.name()
                 ))
         );
     }
 
+
     // Trường hợp: Ẩn danh tài khoản đã bị vô hiệu hóa.
     // Thông tin nhận diện được thay thế và membership chuyển thành LEFT.
+
     @Test
     void updateUserStatus_shouldAnonymizeAccount_whenAnonymized() {
         targetUser.setAccountStatus(AccountStatus.DISABLED);
@@ -756,10 +785,15 @@ class UserServiceTest {
                 eq(AuditAction.USER_ACCOUNT_STATUS_CHANGED),
                 eq(AuditTargetType.USER),
                 eq(2L),
+                eq(new AuditTargetSnapshot(
+                        "Người dùng đã ẩn danh",
+                        "anonymized-2@anonymized.invalid",
+                        AccountStatus.ANONYMIZED.name()
+                )),
                 isNull(),
                 eq(Map.of(
-                        "oldStatus", AccountStatus.DISABLED.name(),
-                        "newStatus", AccountStatus.ANONYMIZED.name()
+                        "before", AccountStatus.DISABLED.name(),
+                        "after", AccountStatus.ANONYMIZED.name()
                 ))
         );
 
@@ -768,10 +802,15 @@ class UserServiceTest {
                 eq(AuditAction.MEMBERSHIP_LEFT),
                 eq(AuditTargetType.MEMBERSHIP),
                 eq(31L),
+                eq(new AuditTargetSnapshot(
+                        "Người dùng đã ẩn danh",
+                        "anonymized-2@anonymized.invalid",
+                        "LEFT"
+                )),
                 isNull(),
                 eq(Map.of(
-                        "oldStatus", MembershipStatus.ACTIVE.name(),
-                        "newStatus", MembershipStatus.LEFT.name()
+                        "before", MembershipStatus.ACTIVE.name(),
+                        "after", MembershipStatus.LEFT.name()
                 ))
         );
     }

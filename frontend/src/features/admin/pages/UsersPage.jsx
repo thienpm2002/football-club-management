@@ -17,6 +17,8 @@ import useUserAuditHistory from '@/features/admin/hooks/useUserAuditHistory'
 import useUrlFilters from '@/shared/hooks/useUrlFilters'
 import useDebouncedValue from '@/shared/hooks/useDebouncedValue'
 
+import { getErrorMessage } from '@/shared/lib/errors/api-error'
+
 import {
   DEFAULT_PAGE_SIZE,
   PAGE_SIZES,
@@ -172,7 +174,13 @@ function UsersPage() {
       <div className="w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-surface-dim/60 bg-card shadow-sm">
         {users.error ? (
           <div className="p-6">
-            <DataLoadError onRetry={users.reload} />
+            <DataLoadError
+              onRetry={users.reload}
+              message={getErrorMessage(
+                users.error,
+                'Không thể tải danh sách người dùng.',
+              )}
+            />  
           </div>
         ) : isEmpty ? (
           <div className="p-6">

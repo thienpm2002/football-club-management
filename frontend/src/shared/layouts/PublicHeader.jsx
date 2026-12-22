@@ -18,7 +18,7 @@ import Logo from '@/shared/components/common/Logo'
 import UserAvatar from '@/shared/components/common/UserAvatar'
 import ConfirmDialog from '@/shared/components/common/ConfirmDialog'
 
-import { buttonVariants } from '@/shared/components/ui/button'
+import { buttonVariants } from '@/shared/components/ui/button-variants'
 import useLogout from '@/features/auth/hooks/useLogout'
 import { cn } from '@/shared/lib/utils'
 import { PUBLIC_NAV_ITEMS } from '@/routes/navigation'

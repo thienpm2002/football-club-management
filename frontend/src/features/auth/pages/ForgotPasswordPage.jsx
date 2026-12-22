@@ -13,8 +13,7 @@ import {
 import { forgotPasswordSchema } from '@/features/auth/schemas/auth.schema'
 
 import useCooldown from '@/features/auth/hooks/useCooldown'
-
-import authService from '@/features/auth/services/auth.service'
+import useAuthActions from '@/features/auth/hooks/useAuthActions'
 
 import { Button } from '@/shared/components/ui/button'
 import Alert from '@/shared/components/common/Alert'
@@ -27,6 +26,9 @@ import AuthStatus from '@/features/auth/components/AuthStatus'
 import { getErrorMessage } from '@/shared/lib/errors/api-error'
 
 function ForgotPasswordPage() {
+
+  const authActions = useAuthActions()
+
   const [status, setStatus] = useState(() =>
     sessionStorage.getItem('forgot-password-email') ? 'submitted' : 'form',
   )
@@ -71,7 +73,7 @@ function ForgotPasswordPage() {
 
   async function onSubmit(data) {
     try {
-      await authService.forgotPassword(data.email)
+      await authActions.forgotPassword(data.email)
 
       const email = data.email.trim()
 
@@ -100,7 +102,7 @@ function ForgotPasswordPage() {
     setFeedback(null)
     setFeedbackMessage('')
     try {
-      await authService.forgotPassword(submittedEmail)
+      await authActions.forgotPassword(submittedEmail)
 
       startCooldown()
       setFeedback(null)

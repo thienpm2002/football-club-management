@@ -23,21 +23,26 @@ export function normalizeApiError(error) {
 
   const code =
     responseData?.errorCode ??
+    responseData?.code ??
     error?.apiError?.code ??
     null
 
   const details =
     responseData?.errors ??
+    responseData?.details ??
     error?.apiError?.details ??
     []
+
+  const message =
+    API_ERROR_MESSAGES[code] ??
+    error?.apiError?.message ??
+    responseData?.message ??
+    null
 
   return {
     status,
     code,
-    message:
-      API_ERROR_MESSAGES[code] ??
-      error?.apiError?.message ??
-      null,
+    message,
     details: Array.isArray(details) ? details : [],
     timestamp: responseData?.timestamp ?? null,
     path: responseData?.path ?? null,
@@ -45,30 +50,42 @@ export function normalizeApiError(error) {
 }
 
 export function getApiErrorCode(error) {
-  return error?.apiError?.code ?? null
+  return (
+    error?.apiError?.code ??
+    error?.response?.data?.errorCode ??
+    null
+  )
 }
 
 export function getErrorMessage(error, fallback) {
-  const apiError = error?.apiError
-  const code = apiError?.code
+  const code = getApiErrorCode(error)
 
   if (code && API_ERROR_MESSAGES[code]) {
     return API_ERROR_MESSAGES[code]
+  }
+
+  if (error?.apiError?.message) {
+    return error.apiError.message
+  }
+
+  if (error?.code === 'ECONNABORTED') {
+    return 'Yêu cầu mất quá nhiều thời gian. Vui lòng thử lại.'
+  }
+
+  if (
+    error?.code === 'ERR_NETWORK' ||
+    (!error?.response && !error?.apiError)
+  ) {
+    return 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.'
   }
 
   if (fallback) {
     return fallback
   }
 
-  const status = apiError?.status ?? error?.response?.status
-
-  if (error?.code === 'ECONNABORTED') {
-    return 'Yêu cầu mất quá nhiều thời gian. Vui lòng thử lại.'
-  }
-
-  if (!error?.response && !apiError) {
-    return 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.'
-  }
+  const status =
+    error?.apiError?.status ??
+    error?.response?.status
 
   return getStatusMessage(status)
 }
@@ -92,11 +109,13 @@ export function applyApiValidationErrors(
   let hasUnmappedError = false
 
   for (const detail of details) {
-    // ConstraintViolation có thể trả về property path dạng a.b.field.
     const backendField = detail?.field?.split('.').at(-1)
+
     const targetField =
       fieldMap[backendField] ??
-      (allowedFields.includes(backendField) ? backendField : null)
+      (allowedFields.includes(backendField)
+        ? backendField
+        : null)
 
     if (!targetField) {
       hasUnmappedError = true

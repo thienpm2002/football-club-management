@@ -1,5 +1,6 @@
 package com.thienpm.footballclub.membership.service;
 
+import com.thienpm.footballclub.audit.dto.AuditTargetSnapshot;
 import com.thienpm.footballclub.audit.enums.AuditAction;
 import com.thienpm.footballclub.audit.enums.AuditTargetType;
 import com.thienpm.footballclub.audit.service.AuditRecordService;
@@ -7,6 +8,7 @@ import com.thienpm.footballclub.common.enums.BusinessErrorCode;
 import com.thienpm.footballclub.common.exception.BusinessException;
 import com.thienpm.footballclub.common.request.PaginationRequest;
 import com.thienpm.footballclub.common.util.PaginationHelper;
+import com.thienpm.footballclub.common.util.UniqueConstraintViolations;
 import com.thienpm.footballclub.membership.dto.common.ReviewerResponse;
 import com.thienpm.footballclub.membership.dto.membershipRequest.*;
 import com.thienpm.footballclub.membership.entity.Membership;
@@ -23,7 +25,6 @@ import com.thienpm.footballclub.user.entity.User;
 import com.thienpm.footballclub.user.enums.AccountStatus;
 import com.thienpm.footballclub.user.repository.UserRepository;
 import com.thienpm.footballclub.user.support.AvatarUrlResolver;
-import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -87,7 +88,10 @@ public class MembershipRequestService {
             membershipRequestRepository.saveAndFlush(membershipRequest);
             entityManager.refresh(membershipRequest);
         } catch (DataIntegrityViolationException ex) {
-            if (isPendingRequestUniqueViolation(ex)) {
+            if (UniqueConstraintViolations.isViolationOf(
+                    ex,
+                    "uk_membership_requests_one_pending"
+            )) {
                 throw new BusinessException(
                         BusinessErrorCode.MEMBERSHIP_REQUEST_ALREADY_PENDING
                 );
@@ -292,10 +296,15 @@ public class MembershipRequestService {
                 AuditAction.MEMBERSHIP_REQUEST_APPROVED,
                 AuditTargetType.MEMBERSHIP_REQUEST,
                 membershipRequest.getId(),
+                new AuditTargetSnapshot(
+                        membershipRequest.getUser().getDisplayName(),
+                        membershipRequest.getUser().getEmail(),
+                        membershipRequest.getStatus().name()
+                ),
                 null,
                 Map.of(
-                        "oldStatus", MembershipRequestStatus.PENDING.name(),
-                        "newStatus", MembershipRequestStatus.APPROVED.name()
+                        "before", MembershipRequestStatus.PENDING.name(),
+                        "after", MembershipRequestStatus.APPROVED.name()
                 )
         );
     }
@@ -371,10 +380,15 @@ public class MembershipRequestService {
                 AuditAction.MEMBERSHIP_REQUEST_REJECTED,
                 AuditTargetType.MEMBERSHIP_REQUEST,
                 membershipRequest.getId(),
+                new AuditTargetSnapshot(
+                        membershipRequest.getUser().getDisplayName(),
+                        membershipRequest.getUser().getEmail(),
+                        membershipRequest.getStatus().name()
+                ),
                 rejectionReason,
                 Map.of(
-                        "oldStatus", MembershipRequestStatus.PENDING.name(),
-                        "newStatus", MembershipRequestStatus.REJECTED.name()
+                        "before", MembershipRequestStatus.PENDING.name(),
+                        "after", MembershipRequestStatus.REJECTED.name()
                 )
         );
     }
@@ -440,22 +454,5 @@ public class MembershipRequestService {
                 user.getEmail(),
                 avatarUrlResolver.resolve(user)
         );
-    }
-
-    private boolean isPendingRequestUniqueViolation(DataIntegrityViolationException ex) {
-        Throwable cause = ex;
-
-        while (cause != null) {
-            if (cause instanceof ConstraintViolationException cve) {
-                String constraintName = cve.getConstraintName();
-
-                return constraintName != null
-                        && constraintName.endsWith("uk_membership_requests_one_pending");
-            }
-
-            cause = cause.getCause();
-        }
-
-        return false;
     }
 }

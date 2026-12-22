@@ -5,6 +5,22 @@ import {
   UserX,
   LogOut,
   UserMinus,
+  FolderPlus,
+  Pencil,
+  FolderOpen,
+  FolderCheck,
+  FolderX,
+  HandCoins,
+  BadgeCheck,
+  BadgeX,
+  Wallet,
+  WalletCards,
+  Timer,
+  AlertTriangle,
+  ReceiptText,
+  Trash2,
+  FilePlus2,
+  FileX2,
 } from 'lucide-react'
 
 import { AUDIT_ACTIONS } from '@/features/admin/lib/admin'
@@ -15,7 +31,6 @@ const META = {
     icon: UserCog,
     tone: 'bg-secondary-fixed text-on-secondary-fixed-variant',
   },
-
   USER_ACCOUNT_STATUS_CHANGED: {
     icon: LockKeyhole,
     tone: 'bg-tertiary-container/10 text-tertiary-container',
@@ -25,19 +40,109 @@ const META = {
     icon: UserCheck,
     tone: 'bg-green-100 text-green-700',
   },
-
   MEMBERSHIP_REQUEST_REJECTED: {
     icon: UserX,
     tone: 'bg-error-container/20 text-error',
   },
-
   MEMBERSHIP_LEFT: {
     icon: LogOut,
     tone: 'bg-secondary-fixed text-on-secondary-fixed-variant',
   },
-
   MEMBERSHIP_REMOVED: {
     icon: UserMinus,
+    tone: 'bg-error-container/20 text-error',
+  },
+
+  CONTRIBUTION_CAMPAIGN_CREATED: {
+    icon: FolderPlus,
+    tone: 'bg-primary-soft text-primary',
+  },
+  CONTRIBUTION_CAMPAIGN_UPDATED: {
+    icon: Pencil,
+    tone: 'bg-secondary-fixed text-on-secondary-fixed-variant',
+  },
+  CONTRIBUTION_CAMPAIGN_OPENED: {
+    icon: FolderOpen,
+    tone: 'bg-green-100 text-green-700',
+  },
+  CONTRIBUTION_CAMPAIGN_CLOSED: {
+    icon: FolderCheck,
+    tone: 'bg-slate-100 text-slate-700',
+  },
+  CONTRIBUTION_CAMPAIGN_CANCELLED: {
+    icon: FolderX,
+    tone: 'bg-error-container/20 text-error',
+  },
+
+  CONTRIBUTION_CREATED: {
+    icon: HandCoins,
+    tone: 'bg-primary-soft text-primary',
+  },
+  CONTRIBUTION_REOPENED: {
+    icon: FolderOpen,
+    tone: 'bg-secondary-fixed text-on-secondary-fixed-variant',
+  },
+  CONTRIBUTION_CANCELLED: {
+    icon: BadgeX,
+    tone: 'bg-error-container/20 text-error',
+  },
+  CONTRIBUTION_UPDATED: {
+    icon: Pencil,
+    tone: 'bg-secondary-fixed text-on-secondary-fixed-variant',
+  },
+
+  PAYMENT_CREATED: {
+    icon: Wallet,
+    tone: 'bg-primary-soft text-primary',
+  },
+  PAYMENT_CANCELLED: {
+    icon: WalletCards,
+    tone: 'bg-error-container/20 text-error',
+  },
+  PAYMENT_CASH_CONFIRMED: {
+    icon: BadgeCheck,
+    tone: 'bg-green-100 text-green-700',
+  },
+  PAYMENT_ONLINE_CONFIRMED: {
+    icon: BadgeCheck,
+    tone: 'bg-green-100 text-green-700',
+  },
+  PAYMENT_EXPIRED: {
+    icon: Timer,
+    tone: 'bg-tertiary-container/10 text-tertiary-container',
+  },
+  PAYMENT_ONLINE_UNALLOCATED: {
+    icon: AlertTriangle,
+    tone: 'bg-error-container/20 text-error',
+  },
+
+  EXPENSE_CREATED: {
+    icon: ReceiptText,
+    tone: 'bg-primary-soft text-primary',
+  },
+  EXPENSE_UPDATED: {
+    icon: Pencil,
+    tone: 'bg-secondary-fixed text-on-secondary-fixed-variant',
+  },
+  EXPENSE_DELETED: {
+    icon: Trash2,
+    tone: 'bg-error-container/20 text-error',
+  },
+  EXPENSE_EVIDENCE_ADDED: {
+    icon: FilePlus2,
+    tone: 'bg-primary-soft text-primary',
+  },
+  EXPENSE_EVIDENCE_REMOVED: {
+    icon: FileX2,
+    tone: 'bg-error-container/20 text-error',
+  },
+
+  OPENING_BALANCE_CREATED: {
+    icon: WalletCards,
+    tone: 'bg-primary-soft text-primary',
+  },
+  OPENING_BALANCE_CANCELLED: {
+    icon: WalletCards,
     tone: 'bg-error-container/20 text-error',
   },
 }
@@ -47,9 +152,14 @@ const FALLBACK = {
   tone: 'bg-surface-container text-on-surface-variant',
 }
 
-// Icon tròn theo loại hành động.
-export default function AuditActionIcon({ action, className }) {
-  const { icon: ActionIcon, tone } = META[action] ?? FALLBACK
+export default function AuditActionIcon({
+  action,
+  className,
+}) {
+  const {
+    icon: ActionIcon,
+    tone,
+  } = META[action] ?? FALLBACK
 
   return (
     <span
@@ -64,9 +174,11 @@ export default function AuditActionIcon({ action, className }) {
   )
 }
 
-// Huy hiệu có chữ trong bảng nhật ký.
 export function AuditActionBadge({ action }) {
-  const { icon: ActionIcon, tone } = META[action] ?? FALLBACK
+  const {
+    icon: ActionIcon,
+    tone,
+  } = META[action] ?? FALLBACK
 
   return (
     <span
@@ -76,7 +188,8 @@ export function AuditActionBadge({ action }) {
       )}
     >
       <ActionIcon size={14} />
-      {AUDIT_ACTIONS[action]?.label ?? action}
+
+      {AUDIT_ACTIONS[action]?.label ?? action ?? 'Hoạt động khác'}
     </span>
   )
 }

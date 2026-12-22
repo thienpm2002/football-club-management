@@ -1,17 +1,26 @@
+
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { Menu } from '@base-ui/react/menu'
 import {
   ChevronDown,
   LogOut,
   UsersRound,
   Wallet,
+  ReceiptText,
 } from 'lucide-react'
 
 import { ROUTES } from '@/routes/paths'
 
 const menuItemClass =
-  'flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-body-md font-medium text-on-surface outline-none transition-colors data-highlighted:bg-surface-container-low data-highlighted:text-primary'
+  'flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-body-md font-medium outline-none transition-colors data-highlighted:bg-surface-container-low data-highlighted:text-primary'
+
+const mobileMenuItemClass = ({ isActive }) =>
+  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+    isActive
+      ? 'bg-primary-soft text-primary'
+      : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary'
+  }`
 
 function MyClubNavigation({
   mobile = false,
@@ -21,9 +30,20 @@ function MyClubNavigation({
   const [expanded, setExpanded] = useState(false)
   const location = useLocation()
 
-  const isActive = location.pathname.startsWith(
+  const isMembersActive = location.pathname.startsWith(
     ROUTES.MEMBERSHIP_MEMBERS,
   )
+
+  const isFinanceActive = location.pathname.startsWith(
+    ROUTES.FINANCE,
+  )
+
+  const isActive = isMembersActive || isFinanceActive
+
+  const handleLeave = () => {
+    onNavigate?.()
+    onLeave?.()
+  }
 
   if (mobile) {
     return (
@@ -50,37 +70,40 @@ function MyClubNavigation({
 
         {expanded && (
           <div className="mt-1 flex flex-col gap-1 pl-3">
-            <Link
+            <NavLink
               to={ROUTES.MEMBERSHIP_MEMBERS}
+              end
               onClick={onNavigate}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                isActive
-                  ? 'bg-primary-soft text-primary'
-                  : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary'
-              }`}
+              className={mobileMenuItemClass}
             >
               <UsersRound size={18} />
               Danh sách thành viên
-            </Link>
+            </NavLink>
 
-            <div
-              aria-disabled="true"
-              title="Chức năng tài chính CLB sẽ được triển khai sau."
-              className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-on-surface-variant/50"
+            <NavLink
+              to={ROUTES.FINANCE}
+              end
+              onClick={onNavigate}
+              className={mobileMenuItemClass}
             >
               <Wallet size={18} />
               <span className="flex-1">Tài chính CLB</span>
-              <span className="text-xs">Sắp ra mắt</span>
-            </div>
+            </NavLink>
+
+            <NavLink
+              to={ROUTES.FINANCE_CONTRIBUTIONS}
+              onClick={onNavigate}
+              className={mobileMenuItemClass}
+            >
+              <ReceiptText size={18} />
+              Khoản đóng góp của tôi
+            </NavLink>
 
             <div className="my-1 border-t border-surface-dim/60" />
 
             <button
               type="button"
-              onClick={() => {
-                onNavigate?.()
-                onLeave?.()
-              }}
+              onClick={handleLeave}
               className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-error transition-colors hover:bg-error-container/50"
             >
               <LogOut size={18} />
@@ -120,21 +143,48 @@ function MyClubNavigation({
           <Menu.Popup className="w-60 rounded-xl border border-surface-dim/60 bg-card p-1.5 shadow-xl outline-none animate-in fade-in zoom-in-95 duration-150">
             <Menu.LinkItem
               closeOnClick
-              render={<Link to={ROUTES.MEMBERSHIP_MEMBERS} />}
-              className={menuItemClass}
+              render={<NavLink to={ROUTES.MEMBERSHIP_MEMBERS} />}
+              className={({ isActive }) =>
+                `${menuItemClass} ${
+                  isActive
+                    ? 'bg-primary-soft text-primary'
+                    : 'text-on-surface hover:text-primary'
+                }`
+              }
             >
-              <UsersRound size={18} className="text-outline" />
+              <UsersRound size={18} />
               Danh sách thành viên
             </Menu.LinkItem>
 
-            <Menu.Item
-              disabled
-              className="flex w-full cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-body-md font-medium text-on-surface-variant/50 outline-none"
+            <Menu.LinkItem
+              closeOnClick
+              render={<NavLink to={ROUTES.FINANCE} end />}
+              className={({ isActive }) =>
+                `${menuItemClass} ${
+                  isActive
+                    ? 'bg-primary-soft text-primary'
+                    : 'text-on-surface'
+                }`
+              }
             >
               <Wallet size={18} />
               <span className="flex-1">Tài chính CLB</span>
-              <span className="text-[11px]">Sắp ra mắt</span>
-            </Menu.Item>
+            </Menu.LinkItem>
+
+            <Menu.LinkItem
+              closeOnClick
+              render={<NavLink to={ROUTES.FINANCE_CONTRIBUTIONS} />}
+              className={({ isActive }) =>
+                `${menuItemClass} ${
+                  isActive
+                    ? 'bg-primary-soft text-primary'
+                    : 'text-on-surface hover:text-primary'
+                }`
+              }
+            >
+              <ReceiptText size={18} />
+              Khoản đóng góp của tôi
+            </Menu.LinkItem>
 
             <Menu.Separator className="my-1 h-px bg-surface-dim/50" />
 

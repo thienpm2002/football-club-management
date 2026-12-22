@@ -8,6 +8,24 @@ export const ROUTES = {
   MEMBERSHIP_REQUEST_HISTORY: '/membership/requests',
 
   MEMBERSHIP_MEMBERS: '/membership/members',
+
+  FINANCE: '/finance',
+  FINANCE_CAMPAIGN_DETAIL: (id = ':campaignId') =>
+  `/finance/campaigns/${id}`,
+  FINANCE_CONTRIBUTIONS: '/finance/contributions',
+  FINANCE_CONTRIBUTION_DETAIL: (id = ':contributionId') =>
+  `/finance/contributions/${id}`,
+
+  FINANCE_PAYMENT_CHECKOUT: (id = ':paymentId') =>
+    `/finance/payments/${id}/checkout`,
+
+  FINANCE_PAYMENT_SUCCESS: '/finance/payments/success',
+  FINANCE_PAYMENT_ERROR: '/finance/payments/error',
+  FINANCE_PAYMENT_CANCEL: '/finance/payments/cancel',
+
+  MANAGER_FINANCE: '/manager/finance',
+  MANAGER_FINANCE_CAMPAIGN_DETAIL: (id = ':campaignId') =>
+  `/manager/finance/campaigns/${id}`,
   
   MANAGER: '/manager',
   MANAGER_DASHBOARD: '/manager/dashboard',

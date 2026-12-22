@@ -1,5 +1,6 @@
 package com.thienpm.footballclub.membership.service;
 
+import com.thienpm.footballclub.audit.dto.AuditTargetSnapshot;
 import com.thienpm.footballclub.audit.enums.AuditAction;
 import com.thienpm.footballclub.audit.enums.AuditTargetType;
 import com.thienpm.footballclub.audit.service.AuditRecordService;
@@ -367,10 +368,15 @@ class MembershipRequestServiceTest {
                 eq(AuditAction.MEMBERSHIP_REQUEST_APPROVED),
                 eq(AuditTargetType.MEMBERSHIP_REQUEST),
                 eq(10L),
+                eq(new AuditTargetSnapshot(
+                        applicant.getDisplayName(),
+                        applicant.getEmail(),
+                        MembershipRequestStatus.APPROVED.name()
+                )),
                 isNull(),
                 eq(Map.of(
-                        "oldStatus", "PENDING",
-                        "newStatus", "APPROVED"
+                        "before", MembershipRequestStatus.PENDING.name(),
+                        "after", MembershipRequestStatus.APPROVED.name()
                 ))
         );
     }
@@ -486,7 +492,7 @@ class MembershipRequestServiceTest {
 
         verify(membershipRepository, never()).save(any());
         verify(auditRecordService, never()).record(
-                any(), any(), any(), any(), any(), any()
+                any(), any(), any(), any(), any(), any(), any()
         );
     }
 
@@ -526,10 +532,15 @@ class MembershipRequestServiceTest {
                 eq(AuditAction.MEMBERSHIP_REQUEST_REJECTED),
                 eq(AuditTargetType.MEMBERSHIP_REQUEST),
                 eq(10L),
+                eq(new AuditTargetSnapshot(
+                        applicant.getDisplayName(),
+                        applicant.getEmail(),
+                        MembershipRequestStatus.REJECTED.name()
+                )),
                 eq("Không đủ điều kiện"),
                 eq(Map.of(
-                        "oldStatus", "PENDING",
-                        "newStatus", "REJECTED"
+                        "before", MembershipRequestStatus.PENDING.name(),
+                        "after", MembershipRequestStatus.REJECTED.name()
                 ))
         );
 
@@ -566,6 +577,11 @@ class MembershipRequestServiceTest {
                 eq(AuditAction.MEMBERSHIP_REQUEST_REJECTED),
                 eq(AuditTargetType.MEMBERSHIP_REQUEST),
                 eq(10L),
+                eq(new AuditTargetSnapshot(
+                        "User 2",
+                        "user2@example.com",
+                        MembershipRequestStatus.REJECTED.name()
+                )),
                 isNull(),
                 anyMap()
         );
@@ -611,7 +627,7 @@ class MembershipRequestServiceTest {
         );
 
         verify(auditRecordService, never()).record(
-                any(), any(), any(), any(), any(), any()
+                any(), any(), any(), any(), any(), any(), any()
         );
     }
 
@@ -633,7 +649,7 @@ class MembershipRequestServiceTest {
         );
 
         verify(auditRecordService, never()).record(
-                any(), any(), any(), any(), any(), any()
+                any(), any(), any(), any(), any(), any(), any()
         );
     }
 
