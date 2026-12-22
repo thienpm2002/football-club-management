@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { LoaderCircle, PenLine, Send } from 'lucide-react'
 
 import Alert from '@/shared/components/common/Alert'
-import { Button, buttonVariants } from '@/shared/components/ui/button'
+import { Button } from '@/shared/components/ui/button'
+import { buttonVariants } from '@/shared/components/ui/button-variants'
 import { COMMENT_MAX_LENGTH } from '@/features/media/lib/media'
 import { ROUTES } from '@/routes/paths'
 

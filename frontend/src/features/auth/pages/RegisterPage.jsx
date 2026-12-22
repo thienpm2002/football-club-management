@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Mail, Phone, UserRound } from 'lucide-react'
 
 import { registerSchema } from '@/features/auth/schemas/auth.schema'
-import authService from '@/features/auth/services/auth.service'
 import { SITE } from '@/shared/lib/constants'
 import { ROUTES } from '@/routes/paths'
 
@@ -17,14 +16,26 @@ import AuthDivider from '@/features/auth/components/AuthDivider'
 import AuthSwitch from '@/features/auth/components/AuthSwitch'
 import GoogleButton from '@/features/auth/components/GoogleButton'
 
+import useAuthActions from '@/features/auth/hooks/useAuthActions'
+
 import {
   applyApiValidationErrors,
   applyBusinessErrorToForm,
   getApiErrorCode,
 } from '@/shared/lib/errors/api-error'
 
+function saveResendCooldown(seconds) {
+  const deadline = Date.now() + seconds * 1000
+
+  sessionStorage.setItem(
+    'check-email-cooldown',
+    String(deadline),
+  )
+}
+
 function RegisterPage() {
   const navigate = useNavigate()
+  const authActions = useAuthActions()
 
   const {
     register,
@@ -52,16 +63,11 @@ function RegisterPage() {
         password: data.password,
       }
 
-      const res = await authService.register(payload)
+      const res = await authActions.register(payload)
 
       const resendAvailableIn = res?.data?.resendAvailableIn
 
-      const deadline = Date.now() + resendAvailableIn * 1000
-
-      sessionStorage.setItem(
-        'check-email-cooldown',
-        String(deadline),
-      )
+      saveResendCooldown(resendAvailableIn)
 
       navigate(ROUTES.CHECK_EMAIL, {
         replace: true,

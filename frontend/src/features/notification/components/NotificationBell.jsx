@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Popover } from '@base-ui/react/popover'
 import {
   Bell,
@@ -12,24 +11,14 @@ import {
   UserMinus,
   UserPlus,
   UserX,
+  Wallet,
+  Clock,
+  ReceiptText
 } from 'lucide-react'
 
-import { useQueryClient } from '@tanstack/react-query'
-
-import userService from '@/features/user/services/user.service'
-
-import {
-  invalidateMyMembershipRequests,
-  invalidateManagerMembershipRequests,
-  invalidateManagerMembers,
-  invalidateManagerMemberHistory,
-  invalidatePublicMembers,
-} from '@/features/membership/queries/membership.invalidation'
-
-import useAuthStore from '@/features/auth/stores/auth.store'
-import useLogout from '@/features/auth/hooks/useLogout'
 import useNotifications from '@/features/notification/hooks/useNotifications'
-import { ROUTES } from '@/routes/paths'
+import useNotificationNavigation from '@/features/notification/hooks/useNotificationNavigation'
+
 import { formatRelativeTime, cn } from '@/shared/lib/utils'
 
 import { getErrorMessage } from '@/shared/lib/errors/api-error'
@@ -62,6 +51,37 @@ const TYPE_STYLES = {
   USER_ROLE_CHANGED: {
     icon: ShieldCheck,
     className: 'bg-secondary-fixed text-on-secondary-fixed-variant',
+  },
+  OPEN_CONTRIBUTION_CAMPAIGN: {
+    icon: Wallet,
+    className: 'bg-green-100 text-green-700',
+  },
+  CLOSE_CONTRIBUTION_CAMPAIGN: {
+    icon: Wallet,
+    className: 'bg-surface-container text-on-surface-variant',
+  },
+  CANCEL_CONTRIBUTION_CAMPAIGN: {
+    icon: Wallet,
+    className: 'bg-error-container/60 text-error',
+  },
+  PAYMENT_CONFIRMED: {
+    icon: Wallet,
+    className: 'bg-green-100 text-green-700',
+  },
+
+  PAYMENT_CASH_PENDING: {
+    icon: Clock,
+    className: 'bg-amber-100 text-amber-700',
+  },
+
+  PAYMENT_CASH_CANCELLED: {
+    icon: Wallet,
+    className: 'bg-error-container/60 text-error',
+  },
+
+  EXPENSE_CREATED: {
+    icon: ReceiptText,
+    className: 'bg-red-100 text-red-700',
   },
 }
 
@@ -127,8 +147,6 @@ function NotificationRow({ item, onOpen }) {
 
 function NotificationBell() {
   const [open, setOpen] = useState(false)
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
 
   const {
     items,
@@ -144,9 +162,12 @@ function NotificationBell() {
     markAllAsRead,
   } = useNotifications()
 
-  const role = useAuthStore((state) => state.user?.role)
 
-  const logout = useLogout()
+  const { handleNotificationClick } =
+    useNotificationNavigation({
+      onClose: () => setOpen(false),
+      markAsRead,
+  })
 
   function handleOpenChange(nextOpen) {
     setOpen(nextOpen)
@@ -155,118 +176,6 @@ function NotificationBell() {
       loadFirstPage()
     }
   }
-
-  function updateMembershipStatus(status) {
-    const currentUser = useAuthStore.getState().user
-
-    if (!currentUser) return
-
-    useAuthStore.getState().setUser({
-      ...currentUser,
-      membershipStatus: status,
-    })
-  }
-
-  async function refreshCurrentUser() {
-    const response = await userService.getCurrentUser()
-    const updatedUser = response?.data
-
-    if (updatedUser) {
-      useAuthStore.getState().setUser(updatedUser)
-    }
-
-    return updatedUser
-  }
-
-  
-  async function handleNotificationClick(item) {
-    if (!item.isRead) {
-      markAsRead(item.id)
-    }
-
-    setOpen(false)
-
-    const managerOnlyTypes = [
-      'MEMBERSHIP_REQUEST_CREATED',
-      'MEMBERSHIP_REQUEST_CANCELLED',
-      'MEMBERSHIP_LEFT',
-    ]
-
-    if (
-      managerOnlyTypes.includes(item.type) &&
-      role !== 'CLUB_MANAGER'
-    ) {
-      return
-    }
-
-    switch (item.type) {
-      case 'MEMBERSHIP_REQUEST_CREATED':
-      case 'MEMBERSHIP_REQUEST_CANCELLED':
-        await invalidateManagerMembershipRequests(queryClient)
-        navigate(ROUTES.MANAGER_MEMBERSHIP_REQUESTS)
-        return
-
-      case 'MEMBERSHIP_REQUEST_APPROVED':
-        updateMembershipStatus('ACTIVE')
-
-        await Promise.all([
-          invalidateMyMembershipRequests(queryClient),
-          invalidatePublicMembers(queryClient),
-        ])
-
-        try {
-          await refreshCurrentUser()
-        } catch {
-          // Giữ trạng thái ACTIVE đã cập nhật tạm thời.
-        }
-
-        navigate(ROUTES.MEMBERSHIP_REQUEST_HISTORY)
-        return
-
-      case 'MEMBERSHIP_REQUEST_REJECTED':
-        await invalidateMyMembershipRequests(queryClient)
-        navigate(ROUTES.MEMBERSHIP_REQUEST_HISTORY)
-        return
-
-      case 'MEMBERSHIP_LEFT':
-        await Promise.all([
-          invalidateManagerMembers(queryClient),
-          invalidateManagerMemberHistory(queryClient),
-          invalidatePublicMembers(queryClient),
-        ])
-
-        navigate(ROUTES.MANAGER_MEMBER_HISTORY)
-        return
-
-      case 'MEMBERSHIP_REMOVED':
-        updateMembershipStatus('LEFT')
-
-        await Promise.all([
-          invalidateMyMembershipRequests(queryClient),
-          invalidatePublicMembers(queryClient),
-        ])
-
-        try {
-          await refreshCurrentUser()
-        } catch {
-          // Giữ trạng thái LEFT đã cập nhật tạm thời.
-        }
-
-        navigate(ROUTES.HOME)
-        return
-
-      case 'USER_ROLE_CHANGED':
-        await logout({
-          to: ROUTES.LOGIN,
-          message: 'Quyền tài khoản của bạn đã thay đổi. Vui lòng đăng nhập lại để tiếp tục.',
-        })
-        return
-
-      default:
-        return
-    }
-  }
-
 
   function handleListScroll(event) {
     const element = event.currentTarget
@@ -361,7 +270,7 @@ function NotificationBell() {
                   </p>
 
                   <p className="mt-1 text-xs text-on-surface-variant">
-                    {getErrorMessage(err, 'Vui lòng thử lại sau.')}
+                    {getErrorMessage(error, 'Vui lòng thử lại sau.')}
                   </p>
 
                   <button
@@ -384,7 +293,7 @@ function NotificationBell() {
                   </p>
 
                   <p className="mt-1 text-body-sm text-on-surface-variant">
-                    Các hoạt động liên quan đến yêu cầu tham gia, thành viên và tài khoản sẽ được hiển thị tại đây.
+                    Các hoạt động liên quan đến thành viên, tài chính và tài khoản sẽ được hiển thị tại đây.
                   </p>
                 </div>
               ) : (

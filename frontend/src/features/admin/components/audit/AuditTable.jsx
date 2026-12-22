@@ -1,7 +1,7 @@
 import { Eye } from 'lucide-react'
 
 import { AuditActionBadge } from '@/features/admin/components/audit/AuditActionIcon'
-import { formatDateTime } from '@/features/admin/lib/admin'
+import { formatAuditTargetType, formatDateTime } from '@/features/admin/lib/admin'
 import { cn } from '@/shared/lib/utils'
 
 const HEADERS = [
@@ -65,10 +65,11 @@ function AuditCard({ log, onView }) {
           <p className="wrap-break-word text-body-sm text-on-surface">
             {log.target?.displayName ??
               log.target?.email ??
-              `${log.targetType} #${log.targetId}`}
+              `${formatAuditTargetType(log.targetType)} #${log.targetId}`}
           </p>
+
           <p className="text-xs text-on-surface-variant">
-            Mã đối tượng: {log.targetId}
+            {formatAuditTargetType(log.targetType)} · #{log.targetId}
           </p>
         </div>
       </div>
@@ -150,10 +151,11 @@ function AuditTable({ items, isLoading, isFetching, onView }) {
                     <p className="text-body-md text-on-surface">
                       {log.target?.displayName ??
                         log.target?.email ??
-                        `${log.targetType} #${log.targetId}`}
+                        `${formatAuditTargetType(log.targetType)} #${log.targetId}`}
                     </p>
+
                     <p className="text-xs text-on-surface-variant">
-                      {log.targetId}
+                      {formatAuditTargetType(log.targetType)} · #{log.targetId}
                     </p>
                   </td>
 

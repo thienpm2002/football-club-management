@@ -1,57 +1,79 @@
+import { Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import GuestRoute from '@/routes/GuestRoute'
 import { ROUTES } from '@/routes/paths'
 import ProtectedRoute from '@/routes/ProtectedRoute'
 
-import AuthLayout from '@/features/auth/layouts/AuthLayout'
-import LoginPage from '@/features/auth/pages/LoginPage'
-import RegisterPage from '@/features/auth/pages/RegisterPage'
-import CheckEmailPage from '@/features/auth/pages/CheckEmailPage'
-import VerifyEmailPage from '@/features/auth/pages/VerifyEmailPage'
-import ForgotPasswordPage from '@/features/auth/pages/ForgotPasswordPage'
-import ResetPasswordPage from '@/features/auth/pages/ResetPasswordPage'
+import AppLoading from '@/shared/components/common/AppLoading'
 
-import PublicLayout from '@/shared/layouts/PublicLayout'
+import {
+  AuthLayout,
+  PublicLayout,
+  ManagerLayout,
+  AdminLayout,
+  HomePage,
+  EventsPage,
+  EventDetailPage,
+  MediaPage,
+  AccountPage,
+  MembershipRequestHistoryPage,
+  MembershipMembersPage,
+  FinancePage,
+  FinanceCampaignDetailPage,
+  MyContributionsPage,
+  ContributionDetailPage,
+  OnlinePaymentStatusPage,
+  ManagerFinancePage,
+  ManagerCampaignDetailPage,
+  MembershipRequestsPage,
+  ManagerDashboardPage,
+  ManagerMembersPage,
+  ManagerMemberHistoryPage,
+  DashboardPage,
+  UsersPage,
+  AuditLogsPage,
+  LoginPage,
+  RegisterPage,
+  CheckEmailPage,
+  VerifyEmailPage,
+  ForgotPasswordPage,
+  ResetPasswordPage,
+  NotFoundPage,
+} from '@/routes/routeComponents'
 
-import HomePage from '@/features/home/pages/HomePage'
-
-import EventsPage from '@/features/event/pages/EventsPage'
-import EventDetailPage from '@/features/event/pages/EventDetailPage'
-
-import MediaPage from '@/features/media/pages/MediaPage'
-
-import AccountPage from '@/features/user/pages/AccountPage'
-
-import MembershipRequestHistoryPage from '@/features/membership/pages/MembershipRequestHistoryPage'
-
-import MembershipMembersPage from '@/features/membership/pages/MembershipMembersPage'
-
-
-import ManagerLayout from '@/features/manager/layouts/ManagerLayout'
-import MembershipRequestsPage from '@/features/manager/pages/MembershipRequestsPage'
-import ManagerDashboardPage from '@/features/manager/pages/ManagerDashboardPage'
-import ManagerMembersPage from '@/features/manager/pages/ManagerMembersPage'
-import ManagerMemberHistoryPage from '@/features/manager/pages/ManagerMemberHistoryPage'
-
-import AdminLayout from '@/features/admin/layouts/AdminLayout'
-import DashboardPage from '@/features/admin/pages/DashboardPage'
-import UsersPage from '@/features/admin/pages/UsersPage'
-import AuditLogsPage from '@/features/admin/pages/AuditLogsPage'
-// import MonitoringPage from '@/features/admin/pages/MonitoringPage'
-
-import NotFoundPage from '@/shared/pages/NotFoundPage'
+function renderLazy(Component) {
+  return (
+    <Suspense fallback={<AppLoading />}>
+      <Component />
+    </Suspense>
+  )
+}
 
 const router = createBrowserRouter([
   {
-    element: <PublicLayout />,
+    element: renderLazy(PublicLayout),
     children: [
-      { path: ROUTES.HOME, element: <HomePage /> },
-      { path: ROUTES.EVENTS, element: <EventsPage /> },
-      { path: ROUTES.EVENT_DETAIL(), element: <EventDetailPage /> },
-      { path: ROUTES.MEDIA, element: <MediaPage /> },
-      // { path: ROUTES.ABOUT, element: <AboutPage /> },   // thêm khi làm xong
-      { path: '*', element: <NotFoundPage /> },           // 404 có header/footer
+      {
+        path: ROUTES.HOME,
+        element: renderLazy(HomePage),
+      },
+      {
+        path: ROUTES.EVENTS,
+        element: renderLazy(EventsPage),
+      },
+      {
+        path: ROUTES.EVENT_DETAIL(),
+        element: renderLazy(EventDetailPage),
+      },
+      {
+        path: ROUTES.MEDIA,
+        element: renderLazy(MediaPage),
+      },
+      {
+        path: '*',
+        element: renderLazy(NotFoundPage),
+      },
     ],
   },
 
@@ -59,27 +81,51 @@ const router = createBrowserRouter([
     element: <GuestRoute />,
     children: [
       {
-        element: <AuthLayout />,
+        element: renderLazy(AuthLayout),
         children: [
-          { path: ROUTES.LOGIN, element: <LoginPage /> },
-          { path: ROUTES.REGISTER, element: <RegisterPage /> },
-          { path: ROUTES.CHECK_EMAIL, element: <CheckEmailPage /> },
-          { path: ROUTES.VERIFY_EMAIL, element: <VerifyEmailPage /> },
-          { path: ROUTES.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
-          { path: ROUTES.RESET_PASSWORD, element: <ResetPasswordPage /> },
+          {
+            path: ROUTES.LOGIN,
+            element: renderLazy(LoginPage),
+          },
+          {
+            path: ROUTES.REGISTER,
+            element: renderLazy(RegisterPage),
+          },
+          {
+            path: ROUTES.CHECK_EMAIL,
+            element: renderLazy(CheckEmailPage),
+          },
+          {
+            path: ROUTES.VERIFY_EMAIL,
+            element: renderLazy(VerifyEmailPage),
+          },
+          {
+            path: ROUTES.FORGOT_PASSWORD,
+            element: renderLazy(ForgotPasswordPage),
+          },
+          {
+            path: ROUTES.RESET_PASSWORD,
+            element: renderLazy(ResetPasswordPage),
+          },
         ],
       },
     ],
   },
-  
+
   {
     element: <ProtectedRoute />,
     children: [
       {
-        element: <PublicLayout />,
+        element: renderLazy(PublicLayout),
         children: [
-          { path: ROUTES.ACCOUNT, element: <AccountPage /> },
-          { path: ROUTES.MEMBERSHIP_REQUEST_HISTORY, element: <MembershipRequestHistoryPage /> },
+          {
+            path: ROUTES.ACCOUNT,
+            element: renderLazy(AccountPage),
+          },
+          {
+            path: ROUTES.MEMBERSHIP_REQUEST_HISTORY,
+            element: renderLazy(MembershipRequestHistoryPage),
+          },
         ],
       },
     ],
@@ -89,11 +135,43 @@ const router = createBrowserRouter([
     element: <ProtectedRoute requireActiveMembership />,
     children: [
       {
-        element: <PublicLayout />,
+        element: renderLazy(PublicLayout),
         children: [
           {
             path: ROUTES.MEMBERSHIP_MEMBERS,
-            element: <MembershipMembersPage />,
+            element: renderLazy(MembershipMembersPage),
+          },
+          {
+            path: ROUTES.FINANCE,
+            element: renderLazy(FinancePage),
+          },
+          {
+            path: ROUTES.FINANCE_CONTRIBUTIONS,
+            element: renderLazy(MyContributionsPage),
+          },
+          {
+            path: ROUTES.FINANCE_CAMPAIGN_DETAIL(),
+            element: renderLazy(FinanceCampaignDetailPage),
+          },
+          {
+            path: ROUTES.FINANCE_CONTRIBUTION_DETAIL(),
+            element: renderLazy(ContributionDetailPage),
+          },
+          {
+            path: ROUTES.FINANCE_PAYMENT_CHECKOUT(),
+            element: renderLazy(OnlinePaymentStatusPage),
+          },
+          {
+            path: ROUTES.FINANCE_PAYMENT_SUCCESS,
+            element: renderLazy(OnlinePaymentStatusPage),
+          },
+          {
+            path: ROUTES.FINANCE_PAYMENT_ERROR,
+            element: renderLazy(OnlinePaymentStatusPage),
+          },
+          {
+            path: ROUTES.FINANCE_PAYMENT_CANCEL,
+            element: renderLazy(OnlinePaymentStatusPage),
           },
         ],
       },
@@ -105,13 +183,29 @@ const router = createBrowserRouter([
     element: <ProtectedRoute allowedRoles={['ADMIN']} />,
     children: [
       {
-        element: <AdminLayout />,
+        element: renderLazy(AdminLayout),
         children: [
-          { index: true, element: <Navigate to={ROUTES.ADMIN_DASHBOARD} replace /> },
-          { path: ROUTES.ADMIN_DASHBOARD, element: <DashboardPage /> },
-          { path: ROUTES.ADMIN_USERS, element: <UsersPage /> },
-          { path: ROUTES.ADMIN_AUDIT_LOGS, element: <AuditLogsPage /> },
-          // { path: ROUTES.ADMIN_MONITORING, element: <MonitoringPage /> },
+          {
+            index: true,
+            element: (
+              <Navigate
+                to={ROUTES.ADMIN_DASHBOARD}
+                replace
+              />
+            ),
+          },
+          {
+            path: ROUTES.ADMIN_DASHBOARD,
+            element: renderLazy(DashboardPage),
+          },
+          {
+            path: ROUTES.ADMIN_USERS,
+            element: renderLazy(UsersPage),
+          },
+          {
+            path: ROUTES.ADMIN_AUDIT_LOGS,
+            element: renderLazy(AuditLogsPage),
+          },
         ],
       },
     ],
@@ -122,13 +216,41 @@ const router = createBrowserRouter([
     element: <ProtectedRoute allowedRoles={['CLUB_MANAGER']} />,
     children: [
       {
-        element: <ManagerLayout />,
+        element: renderLazy(ManagerLayout),
         children: [
-          { index: true, element: <Navigate to={ROUTES.MANAGER_DASHBOARD} replace /> },
-          { path: ROUTES.MANAGER_DASHBOARD, element: <ManagerDashboardPage /> },
-          { path: ROUTES.MANAGER_MEMBERSHIP_REQUESTS, element: <MembershipRequestsPage /> },
-          { path: ROUTES.MANAGER_MEMBERS, element: <ManagerMembersPage /> },
-          { path: ROUTES.MANAGER_MEMBER_HISTORY, element: <ManagerMemberHistoryPage /> },
+          {
+            index: true,
+            element: (
+              <Navigate
+                to={ROUTES.MANAGER_DASHBOARD}
+                replace
+              />
+            ),
+          },
+          {
+            path: ROUTES.MANAGER_DASHBOARD,
+            element: renderLazy(ManagerDashboardPage),
+          },
+          {
+            path: ROUTES.MANAGER_MEMBERSHIP_REQUESTS,
+            element: renderLazy(MembershipRequestsPage),
+          },
+          {
+            path: ROUTES.MANAGER_MEMBERS,
+            element: renderLazy(ManagerMembersPage),
+          },
+          {
+            path: ROUTES.MANAGER_MEMBER_HISTORY,
+            element: renderLazy(ManagerMemberHistoryPage),
+          },
+          {
+            path: ROUTES.MANAGER_FINANCE,
+            element: renderLazy(ManagerFinancePage),
+          },
+          {
+            path: ROUTES.MANAGER_FINANCE_CAMPAIGN_DETAIL(),
+            element: renderLazy(ManagerCampaignDetailPage),
+          },
         ],
       },
     ],

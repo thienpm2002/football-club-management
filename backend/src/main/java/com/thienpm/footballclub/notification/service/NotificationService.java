@@ -25,7 +25,6 @@ import java.util.List;
 public class NotificationService {
 
     private static final int DEFAULT_PAGE_SIZE = 10;
-    private static final int MAX_PAGE_SIZE = 50;
 
     private final NotificationRepository notificationRepository;
 

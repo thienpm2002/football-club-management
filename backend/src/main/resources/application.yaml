@@ -94,3 +94,10 @@ app:
     password: ${BOOTSTRAP_ADMIN_PASSWORD:}
     display-name: ${BOOTSTRAP_ADMIN_DISPLAY_NAME:System Admin}
 
+sepay:
+  merchant-id: ${SEPAY_MERCHANT_ID}
+  secret-key: ${SEPAY_SECRET_KEY}
+  ipn-secret-key: ${SEPAY_IPN_SECRET_KEY:}
+  payment-expiration-minutes: 10
+  expiration-check-interval-ms: 60000
+

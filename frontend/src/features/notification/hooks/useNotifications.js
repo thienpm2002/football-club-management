@@ -105,11 +105,20 @@ function useNotifications() {
   const requestIdRef = useRef(0)
   const loadingMoreRef = useRef(false)
   const pendingReadIdsRef = useRef(new Set())
+  const unreadCountRequestRef = useRef(0)
 
   // Đồng bộ tổng số thông báo chưa đọc.
   const refreshUnreadCount = useCallback(async () => {
+    const requestId = ++unreadCountRequestRef.current
+
     try {
       const response = await notificationService.getUnreadCount()
+
+      // Chỉ request mới nhất được cập nhật state.
+      if (requestId !== unreadCountRequestRef.current) {
+        return
+      }
+
       setUnreadCount(normalizeUnreadCount(response))
     } catch {
       // Không hiển thị toast khi tải badge thất bại.
@@ -118,8 +127,33 @@ function useNotifications() {
   }, [])
 
   useEffect(() => {
-    refreshUnreadCount()
-  }, [refreshUnreadCount])
+    let active = true
+
+    const requestId = ++unreadCountRequestRef.current
+
+    async function loadInitialUnreadCount() {
+      try {
+        const response =
+          await notificationService.getUnreadCount()
+
+        if (
+          active &&
+          requestId === unreadCountRequestRef.current
+        ) {
+          setUnreadCount(normalizeUnreadCount(response))
+        }
+      } catch {
+        // Badge có thể tiếp tục hoạt động độc lập
+        // với danh sách thông báo.
+      }
+    }
+
+    loadInitialUnreadCount()
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   // Đồng bộ số thông báo chưa đọc khi người dùng quay lại tab.
   useEffect(() => {
@@ -139,6 +173,11 @@ function useNotifications() {
   // Tải lại trang đầu mỗi khi người dùng mở popup.
   const loadFirstPage = useCallback(async () => {
     const requestId = ++requestIdRef.current
+
+    // Hủy hiệu lực logic của request tải trang cũ.
+    // Request cũ vẫn có thể hoàn tất nhưng không được cập nhật state.
+    loadingMoreRef.current = false
+    setIsLoadingMore(false)
 
     setIsLoading(true)
     setError(null)
@@ -186,6 +225,9 @@ function useNotifications() {
       return
     }
 
+    // Ghi nhận phiên tải danh sách hiện tại.
+    const requestId = requestIdRef.current
+
     loadingMoreRef.current = true
     setIsLoadingMore(true)
 
@@ -194,6 +236,10 @@ function useNotifications() {
         size: PAGE_SIZE,
         cursor: nextCursor,
       })
+
+      // Người dùng đã tải lại trang đầu hoặc mở lại popup.
+      // Không cho request cũ cập nhật danh sách mới.
+      if (requestId !== requestIdRef.current) return
 
       const page = normalizePage(response)
 
@@ -212,13 +258,20 @@ function useNotifications() {
       setHasNext(page.hasNext)
       setNextCursor(page.nextCursor)
     } catch (err) {
+      // Không hiển thị lỗi từ request thuộc phiên cũ.
+      if (requestId !== requestIdRef.current) return
+
       toast.error(
         'Không thể tải thêm thông báo',
-        getErrorMessage(err, 'Vui lòng thử lại sau.')
+        getErrorMessage(err, 'Vui lòng thử lại sau.'),
       )
     } finally {
-      loadingMoreRef.current = false
-      setIsLoadingMore(false)
+      // Không để request cũ giải phóng trạng thái loading
+      // của request mới.
+      if (requestId === requestIdRef.current) {
+        loadingMoreRef.current = false
+        setIsLoadingMore(false)
+      }
     }
   }, [hasNext, nextCursor])
 

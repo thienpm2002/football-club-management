@@ -1,0 +1,1 @@
+ALTER TABLE expenses DROP COLUMN evidence_storage_key;

@@ -1,5 +1,6 @@
 package com.thienpm.footballclub.membership.service;
 
+import com.thienpm.footballclub.audit.dto.AuditTargetSnapshot;
 import com.thienpm.footballclub.audit.enums.AuditAction;
 import com.thienpm.footballclub.audit.enums.AuditTargetType;
 import com.thienpm.footballclub.audit.service.AuditRecordService;
@@ -89,8 +90,12 @@ class MembershipServiceTest {
 
         when(membership.getUser()).thenReturn(member);
         when(membership.getId()).thenReturn(membershipId);
+        when(membership.getStatus()).thenReturn(MembershipStatus.LEFT);
+
         when(member.getId()).thenReturn(userId);
         when(member.getDisplayName()).thenReturn("Nguyen Van A");
+        when(member.getEmail()).thenReturn("member@example.com");
+
         when(userRepository.findAllByRole_Name("CLUB_MANAGER"))
                 .thenReturn(List.of(manager));
 
@@ -114,10 +119,15 @@ class MembershipServiceTest {
                 eq(AuditAction.MEMBERSHIP_LEFT),
                 eq(AuditTargetType.MEMBERSHIP),
                 eq(membershipId),
+                eq(new AuditTargetSnapshot(
+                        "Nguyen Van A",
+                        "member@example.com",
+                        MembershipStatus.LEFT.name()
+                )),
                 isNull(),
                 eq(Map.of(
-                        "oldStatus", "ACTIVE",
-                        "newStatus", "LEFT"
+                        "before", MembershipStatus.ACTIVE.name(),
+                        "after", MembershipStatus.LEFT.name()
                 ))
         );
     }
@@ -237,7 +247,11 @@ class MembershipServiceTest {
 
         when(membership.getId()).thenReturn(membershipId);
         when(membership.getUser()).thenReturn(removedMember);
+        when(membership.getStatus()).thenReturn(MembershipStatus.LEFT);
+
         when(removedMember.getId()).thenReturn(memberId);
+        when(removedMember.getDisplayName()).thenReturn("Removed Member");
+        when(removedMember.getEmail()).thenReturn("member@example.com");
 
         membershipService.removeMember(managerId, membershipId);
 
@@ -259,10 +273,15 @@ class MembershipServiceTest {
                 eq(AuditAction.MEMBERSHIP_REMOVED),
                 eq(AuditTargetType.MEMBERSHIP),
                 eq(membershipId),
+                eq(new AuditTargetSnapshot(
+                        "Removed Member",
+                        "member@example.com",
+                        MembershipStatus.LEFT.name()
+                )),
                 isNull(),
                 eq(Map.of(
-                        "oldStatus", "ACTIVE",
-                        "newStatus", "LEFT"
+                        "before", MembershipStatus.ACTIVE.name(),
+                        "after", MembershipStatus.LEFT.name()
                 ))
         );
     }

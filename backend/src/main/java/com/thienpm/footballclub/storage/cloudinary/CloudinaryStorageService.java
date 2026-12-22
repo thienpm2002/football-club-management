@@ -30,6 +30,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CloudinaryStorageService implements StorageService {
 
+    private static final String TYPE_UPLOAD = "upload";
+    private static final String TYPE_AUTHENTICATED = "authenticated";
+
     private final Cloudinary cloudinary;
     private final CloudinaryProperties cloudinaryProperties;
 
@@ -56,11 +59,7 @@ public class CloudinaryStorageService implements StorageService {
 
     @Override
     public UploadTicket createUploadTicket(UploadRequest req) {
-        if (req.visibility() != StorageVisibility.PUBLIC) {
-            throw new UnsupportedOperationException(
-                    "PRIVATE chưa được hỗ trợ"
-            );
-        }
+        boolean isPrivate = req.visibility() == StorageVisibility.PRIVATE;
 
         String allowedFormats = req.allowedContentTypes().stream()
                 .map(TYPE_TO_FORMAT::get)
@@ -78,21 +77,29 @@ public class CloudinaryStorageService implements StorageService {
         toSign.put("allowed_formats", allowedFormats);
         toSign.put("overwrite", "false");
 
+        if (isPrivate) {
+            // File PRIVATE: không truy cập được nếu không có URL ký sẵn.
+            toSign.put("type", TYPE_AUTHENTICATED);
+        }
+
         String signature = cloudinary.apiSignRequest(
                 toSign,
                 cloudinaryProperties.apiSecret(),
                 cloudinary.config.signatureVersion
         );
 
-        Map<String, String> fields = Map.of(
-                "api_key", cloudinaryProperties.apiKey(),
-                "timestamp", String.valueOf(timestamp),
-                "signature", signature,
-                "public_id", req.key(),
-                "asset_folder", assetFolder,
-                "allowed_formats", allowedFormats,
-                "overwrite", "false"
-        );
+        Map<String, String> fields = new HashMap<>();
+        fields.put("api_key", cloudinaryProperties.apiKey());
+        fields.put("timestamp", String.valueOf(timestamp));
+        fields.put("signature", signature);
+        fields.put("public_id", req.key());
+        fields.put("asset_folder", assetFolder);
+        fields.put("allowed_formats", allowedFormats);
+        fields.put("overwrite", "false");
+
+        if (isPrivate) {
+            fields.put("type", TYPE_AUTHENTICATED);
+        }
 
         String url = "https://api.cloudinary.com/v1_1/%s/%s/upload"
                 .formatted(
@@ -104,20 +111,24 @@ public class CloudinaryStorageService implements StorageService {
                 req.key(),
                 "POST",
                 url,
-                fields,
+                Map.copyOf(fields),
                 Map.of()
         );
     }
 
     @Override
-    public Optional<StoredObject> stat(String key, MediaKind kind) {
+    public Optional<StoredObject> stat(
+            String key,
+            MediaKind kind,
+            StorageVisibility visibility
+    ) {
         try {
             ApiResponse result = cloudinary.api()
                     .resource(
                             key,
                             ObjectUtils.asMap(
-                                    "resource_type",
-                                    resourceType(kind)
+                                    "resource_type", resourceType(kind),
+                                    "type", deliveryType(visibility)
                             )
                     );
 
@@ -143,12 +154,17 @@ public class CloudinaryStorageService implements StorageService {
     }
 
     @Override
-    public void delete(String key, MediaKind kind) {
+    public void delete(
+            String key,
+            MediaKind kind,
+            StorageVisibility visibility
+    ) {
         try {
             cloudinary.uploader().destroy(
                     key,
                     ObjectUtils.asMap(
                             "resource_type", resourceType(kind),
+                            "type", deliveryType(visibility),
                             "invalidate", true
                     )
             );
@@ -181,18 +197,31 @@ public class CloudinaryStorageService implements StorageService {
                         url = url.transformation(square(256));
 
                 case THUMBNAIL ->
-                        url = url.transformation(
-                                new Transformation<>()
-                                        .width(480)
-                                        .crop("limit")
-                                        .fetchFormat("auto")
-                                        .quality("auto")
-                        );
+                        url = url.transformation(thumbnail());
 
                 case ORIGINAL -> {
                     // Không áp dụng transformation
                 }
             }
+        }
+
+        return url.generate(key);
+    }
+
+    @Override
+    public String signedUrl(
+            String key,
+            MediaKind kind,
+            ImageVariant variant
+    ) {
+        Url url = cloudinary.url()
+                .secure(true)
+                .resourceType(resourceType(kind))
+                .type(TYPE_AUTHENTICATED)
+                .signed(true);
+
+        if (kind == MediaKind.IMAGE && variant == ImageVariant.THUMBNAIL) {
+            url = url.transformation(thumbnail());
         }
 
         return url.generate(key);
@@ -208,6 +237,20 @@ public class CloudinaryStorageService implements StorageService {
                 .quality("auto");
     }
 
+    private Transformation<?> thumbnail() {
+        return new Transformation<>()
+                .width(480)
+                .crop("limit")
+                .fetchFormat("auto")
+                .quality("auto");
+    }
+
+    private static String deliveryType(StorageVisibility visibility) {
+        return visibility == StorageVisibility.PRIVATE
+                ? TYPE_AUTHENTICATED
+                : TYPE_UPLOAD;
+    }
+
     private static String resourceType(MediaKind kind) {
         return kind == MediaKind.VIDEO
                 ? "video"
@@ -220,7 +263,7 @@ public class CloudinaryStorageService implements StorageService {
                 : null;
     }
 
-    // "avatars/12/3f2b8c1e-..." → "avatars". Lấy đoạn đầu của key làm thư mục hiển thị.
+    // "expense-evidences/12/3f2b8c1e-..." → "expense-evidences". Lấy đoạn đầu của key làm thư mục hiển thị.
     private static String assetFolderOf(String key) {
         int idx = key.indexOf('/');
         return idx > 0 ? key.substring(0, idx) : "";

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { buttonVariants } from '@/shared/components/ui/button'
+import { buttonVariants } from '@/shared/components/ui/button-variants'
 import { cn } from '@/shared/lib/utils'
 
 // <Link> nhưng trông như nút chính (full width).

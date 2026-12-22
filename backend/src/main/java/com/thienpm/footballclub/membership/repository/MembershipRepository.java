@@ -14,7 +14,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,6 +43,11 @@ public interface MembershipRepository extends JpaRepository<Membership, Long> {
             @Param("status") MembershipStatus status
     );
 
+    Optional<Membership> findByUser_IdAndStatus(
+            Long userId,
+            MembershipStatus status
+    );
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @EntityGraph(attributePaths = "user")
     @Query("""
@@ -57,12 +61,15 @@ public interface MembershipRepository extends JpaRepository<Membership, Long> {
             @Param("status") MembershipStatus status
     );
 
-    @EntityGraph(attributePaths = "user")
-    Optional<Membership> findWithUserById(Long membershipId);
 
     @EntityGraph(attributePaths = "user")
-    List<Membership> findAllWithUserByIdIn(
-            Collection<Long> membershipIds
+    @Query("""
+            SELECT m
+            FROM Membership m
+            WHERE m.status = :status
+            """)
+    List<Membership> findAllWithUserByStatus(
+      MembershipStatus status
     );
 
     @EntityGraph(attributePaths = {"user", "approvedBy"})

@@ -38,6 +38,15 @@ public class AuditRecord {
     @Column(name = "target_id", nullable = false)
     private Long targetId;
 
+    @Column(name = "target_display_name", length = 255)
+    private String targetDisplayName;
+
+    @Column(name = "target_email", length = 255)
+    private String targetEmail;
+
+    @Column(name = "target_status", length = 50)
+    private String targetStatus;
+
     @Column(length = 500)
     private String reason;
 

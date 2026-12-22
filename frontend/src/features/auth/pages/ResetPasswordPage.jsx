@@ -12,7 +12,8 @@ import {
 
 import { resetPasswordSchema } from '@/features/auth/schemas/auth.schema'
 
-import authService from '@/features/auth/services/auth.service'
+import useAuthActions from '@/features/auth/hooks/useAuthActions'
+
 import { ROUTES } from '@/routes/paths'
 
 import { Button } from '@/shared/components/ui/button'
@@ -32,6 +33,8 @@ import {
 } from '@/shared/lib/errors/api-error'
 
 function ResetPasswordPage() {
+  const authActions = useAuthActions()
+
   const [searchParams, setSearchParams] = useSearchParams()
   const token = searchParams.get('token')
 
@@ -71,7 +74,7 @@ function ResetPasswordPage() {
     clearErrors('password')
 
     try {
-      await authService.resetPassword({
+      await authActions.resetPassword({
         token,
         password: data.password,
       })

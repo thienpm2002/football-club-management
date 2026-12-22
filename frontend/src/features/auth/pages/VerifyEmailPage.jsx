@@ -11,8 +11,9 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 
-import authService from '@/features/auth/services/auth.service'
+import useAuthActions from '@/features/auth/hooks/useAuthActions'
 import useAuthStore from '@/features/auth/stores/auth.store'
+
 import { ROUTES } from '@/routes/paths'
 
 import { Button } from '@/shared/components/ui/button'
@@ -43,6 +44,7 @@ function Note({ children }) {
 }
 
 function VerifyEmailPage() {
+  const authActions = useAuthActions()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
 
@@ -56,7 +58,7 @@ function VerifyEmailPage() {
     setStatus(VERIFY_STATUS.LOADING)
 
     try {
-      const res = await authService.verifyEmail(token)
+      const res = await authActions.verifyEmail(token)
 
       useAuthStore.getState().setAuth(
         res.data.user,

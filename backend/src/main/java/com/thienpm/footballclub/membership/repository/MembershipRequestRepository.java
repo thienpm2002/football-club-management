@@ -3,8 +3,6 @@ package com.thienpm.footballclub.membership.repository;
 import com.thienpm.footballclub.membership.dto.membershipRequest.MembershipRequestSummaryResponse;
 import com.thienpm.footballclub.membership.entity.MembershipRequest;
 import com.thienpm.footballclub.membership.enums.MembershipRequestStatus;
-import com.thienpm.footballclub.user.dto.AdminDashboardSummaryResponse;
-import com.thienpm.footballclub.user.enums.AccountStatus;
 import jakarta.persistence.LockModeType;
 import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Page;
@@ -17,7 +15,6 @@ import org.springframework.stereotype.Repository;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -62,10 +59,6 @@ public interface MembershipRequestRepository
         WHERE mr.id = :membershipRequestId
         """)
     Optional<MembershipRequest> findByIdForUpdate(@Param("membershipRequestId") Long membershipRequestId);
-
-
-    @EntityGraph(attributePaths = "user")
-    List<MembershipRequest> findAllWithUserByIdIn(Collection<Long> ids);
 
     @Query("""
     SELECT new com.thienpm.footballclub.membership.dto.membershipRequest.MembershipRequestSummaryResponse(

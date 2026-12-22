@@ -1,5 +1,6 @@
 package com.thienpm.footballclub.user.service;
 
+import com.thienpm.footballclub.audit.dto.AuditTargetSnapshot;
 import com.thienpm.footballclub.audit.enums.AuditAction;
 import com.thienpm.footballclub.audit.enums.AuditTargetType;
 import com.thienpm.footballclub.audit.service.AuditRecordService;
@@ -254,10 +255,15 @@ public class UserService {
                     AuditAction.USER_ROLE_CHANGED,
                     AuditTargetType.USER,
                     userId,
+                    new AuditTargetSnapshot(
+                            user.getDisplayName(),
+                            user.getEmail(),
+                            user.getAccountStatus().name()
+                    ),
                     reason,
                     Map.of(
-                            "oldRole", oldRole,
-                            "newRole", newRole
+                            "before", oldRole,
+                            "after", newRole
                     )
             );
 
@@ -348,10 +354,15 @@ public class UserService {
                                 AuditAction.MEMBERSHIP_LEFT,
                                 AuditTargetType.MEMBERSHIP,
                                 membership.getId(),
+                                new AuditTargetSnapshot(
+                                        membership.getUser().getDisplayName(),
+                                        membership.getUser().getEmail(),
+                                        membership.getStatus().name()
+                                ),
                                 reason,
                                 Map.of(
-                                        "oldStatus", MembershipStatus.ACTIVE.name(),
-                                        "newStatus", MembershipStatus.LEFT.name()
+                                        "before", MembershipStatus.ACTIVE.name(),
+                                        "after", MembershipStatus.LEFT.name()
                                 )
                         )
                 );
@@ -370,10 +381,15 @@ public class UserService {
                                 AuditAction.MEMBERSHIP_LEFT,
                                 AuditTargetType.MEMBERSHIP,
                                 membership.getId(),
+                                new AuditTargetSnapshot(
+                                        membership.getUser().getDisplayName(),
+                                        membership.getUser().getEmail(),
+                                        membership.getStatus().name()
+                                ),
                                 reason,
                                 Map.of(
-                                        "oldStatus", MembershipStatus.ACTIVE.name(),
-                                        "newStatus", MembershipStatus.LEFT.name()
+                                        "before", MembershipStatus.ACTIVE.name(),
+                                        "after", MembershipStatus.LEFT.name()
                                 )
                         )
                 );
@@ -395,10 +411,15 @@ public class UserService {
                 AuditAction.USER_ACCOUNT_STATUS_CHANGED,
                 AuditTargetType.USER,
                 userId,
+                new AuditTargetSnapshot(
+                        user.getDisplayName(),
+                        user.getEmail(),
+                        user.getAccountStatus().name()
+                ),
                 reason,
                 Map.of(
-                        "oldStatus", current.name(),
-                        "newStatus", target.name()
+                        "before", current.name(),
+                        "after", target.name()
                 )
         );
 
