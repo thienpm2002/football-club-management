@@ -22,6 +22,8 @@ function getCookie(name) {
 }
 
 function isAuthEndpoint(url = '') {
+  const path = url.split('?')[0]
+
   return [
     '/auth/login',
     '/auth/register',
@@ -32,7 +34,7 @@ function isAuthEndpoint(url = '') {
     '/auth/forgot-password',
     '/auth/reset-password',
     '/auth/csrf',
-  ].some((endpoint) => url.includes(endpoint))
+  ].some((endpoint) => path.endsWith(endpoint))
 }
 
 async function ensureCsrf(api) {

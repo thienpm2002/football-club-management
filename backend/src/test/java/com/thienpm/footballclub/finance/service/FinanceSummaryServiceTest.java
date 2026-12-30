@@ -16,7 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
-import static com.thienpm.footballclub.finance.testsupport.BusinessAssertions.assertBusinessError;
+import static com.thienpm.footballclub.support.BusinessAssertions.assertBusinessError;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 

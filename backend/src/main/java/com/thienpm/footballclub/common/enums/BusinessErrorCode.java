@@ -415,6 +415,164 @@ public enum BusinessErrorCode {
             "Số dư đầu kỳ không thể hủy ở trạng thái hiện tại."
     ),
 
+    // Event
+    EVENT_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "EVENT_NOT_FOUND",
+            "Không tìm thấy sự kiện."
+    ),
+    EVENT_NOT_EDITABLE(
+            HttpStatus.CONFLICT,
+            "EVENT_NOT_EDITABLE",
+            "Chỉ có thể chỉnh sửa sự kiện sắp diễn ra hoặc đang diễn ra."
+    ),
+    EVENT_NOT_CANCELLABLE(
+            HttpStatus.CONFLICT,
+            "EVENT_NOT_CANCELLABLE",
+            "Chỉ có thể hủy sự kiện sắp diễn ra hoặc đang diễn ra."
+    ),
+    EVENT_NOT_COMPLETABLE(
+            HttpStatus.CONFLICT,
+            "EVENT_NOT_COMPLETABLE",
+            "Chỉ có thể hoàn thành sự kiện đang diễn ra."
+    ),
+    EVENT_HAS_SCHEDULED_MATCHES(
+            HttpStatus.CONFLICT,
+            "EVENT_HAS_SCHEDULED_MATCHES",
+            "Sự kiện còn trận đấu chưa diễn ra. Hãy cập nhật tỷ số hoặc hủy trận trước khi hoàn thành."
+    ),
+    EVENT_CLOSED_FOR_MATCHES(
+            HttpStatus.CONFLICT,
+            "EVENT_CLOSED_FOR_MATCHES",
+            "Sự kiện đã kết thúc hoặc bị hủy nên không thể thay đổi trận đấu."
+    ),
+    EVENT_COVER_INVALID(
+            HttpStatus.CONFLICT,
+            "EVENT_COVER_INVALID",
+            "Chỉ ảnh công khai, đang hiển thị và thuộc sự kiện này mới đặt được làm ảnh bìa."
+    ),
+
+    // Match
+    MATCH_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "MATCH_NOT_FOUND",
+            "Không tìm thấy trận đấu."
+    ),
+    MATCH_NOT_EDITABLE(
+            HttpStatus.CONFLICT,
+            "MATCH_NOT_EDITABLE",
+            "Chỉ có thể sửa trận chưa kết thúc."
+    ),
+    MATCH_NOT_CANCELLABLE(
+            HttpStatus.CONFLICT,
+            "MATCH_NOT_CANCELLABLE",
+            "Chỉ có thể hủy trận chưa kết thúc."
+    ),
+    MATCH_RESULT_NOT_UPDATABLE(
+            HttpStatus.CONFLICT,
+            "MATCH_RESULT_NOT_UPDATABLE",
+            "Không thể cập nhật tỷ số của trận đã hủy hoặc chưa bắt đầu."
+    ),
+    MATCH_TIME_OUT_OF_EVENT(
+            HttpStatus.BAD_REQUEST,
+            "MATCH_TIME_OUT_OF_EVENT",
+            "Thời gian trận đấu phải nằm trong thời gian của sự kiện."
+    ),
+    MATCH_TEAMS_MUST_DIFFER(
+            HttpStatus.BAD_REQUEST,
+            "MATCH_TEAMS_MUST_DIFFER",
+            "Hai đội thi đấu phải khác nhau."
+    ),
+
+    // Media
+    MEDIA_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "MEDIA_NOT_FOUND",
+            "Không tìm thấy media."
+    ),
+    MEDIA_INVALID_TYPE(
+            HttpStatus.BAD_REQUEST,
+            "MEDIA_INVALID_TYPE",
+            "Định dạng tệp không được hỗ trợ."
+    ),
+    MEDIA_TOO_LARGE(
+            HttpStatus.BAD_REQUEST,
+            "MEDIA_TOO_LARGE",
+            "Tệp vượt quá dung lượng cho phép."
+    ),
+    MEDIA_CONTEXT_INVALID(
+            HttpStatus.BAD_REQUEST,
+            "MEDIA_CONTEXT_INVALID",
+            "Trận đấu không thuộc sự kiện đã chọn."
+    ),
+    MEDIA_TOO_MANY_PENDING(
+            HttpStatus.TOO_MANY_REQUESTS,
+            "MEDIA_TOO_MANY_PENDING",
+            "Bạn có quá nhiều lượt upload chưa hoàn tất. Hãy hoàn tất hoặc thử lại sau."
+    ),
+    MEDIA_NOT_READY(
+            HttpStatus.CONFLICT,
+            "MEDIA_NOT_READY",
+            "Media chưa upload xong."
+    ),
+    MEDIA_NOT_HIDEABLE(
+            HttpStatus.CONFLICT,
+            "MEDIA_NOT_HIDEABLE",
+            "Chỉ có thể ẩn media đang hiển thị."
+    ),
+    MEDIA_NOT_RESTORABLE(
+            HttpStatus.CONFLICT,
+            "MEDIA_NOT_RESTORABLE",
+            "Chỉ có thể khôi phục media đang bị ẩn hoặc đã xóa."
+    ),
+    MEDIA_NOT_HERO_ELIGIBLE(
+            HttpStatus.CONFLICT,
+            "MEDIA_NOT_HERO_ELIGIBLE",
+            "Chỉ ảnh công khai đang hiển thị mới đặt được làm ảnh trang chủ."
+    ),
+    MEDIA_MATCH_NOT_COMPLETED(
+            HttpStatus.CONFLICT,
+            "MEDIA_MATCH_NOT_COMPLETED",
+            "Chỉ trận đấu đã kết thúc mới được tải video lên."
+    ),
+    MEDIA_MATCH_VIDEO_ONLY(
+            HttpStatus.BAD_REQUEST,
+            "MEDIA_MATCH_VIDEO_ONLY",
+            "Chỉ video mới được gắn vào trận đấu. Ảnh hãy gắn vào sự kiện."
+    ),
+
+    // Comment
+    COMMENT_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "COMMENT_NOT_FOUND",
+            "Không tìm thấy bình luận."
+    ),
+    COMMENT_MEMBERS_ONLY(
+            HttpStatus.FORBIDDEN,
+            "COMMENT_MEMBERS_ONLY",
+            "Chỉ thành viên CLB mới được bình luận."
+    ),
+    COMMENT_MEDIA_NOT_SUPPORTED(
+            HttpStatus.BAD_REQUEST,
+            "COMMENT_MEDIA_NOT_SUPPORTED",
+            "Chỉ video của trận đấu mới có bình luận."
+    ),
+    COMMENT_NOT_HIDEABLE(
+            HttpStatus.CONFLICT,
+            "COMMENT_NOT_HIDEABLE",
+            "Chỉ có thể ẩn bình luận đang hiển thị."
+    ),
+    COMMENT_NOT_RESTORABLE(
+            HttpStatus.CONFLICT,
+            "COMMENT_NOT_RESTORABLE",
+            "Chỉ có thể khôi phục bình luận đang bị ẩn."
+    ),
+    INVALID_COMMENT_CURSOR(
+            HttpStatus.BAD_REQUEST,
+            "INVALID_COMMENT_CURSOR",
+            "Cursor bình luận không hợp lệ."
+    ),
+
     // Rate Limiting
     TOO_MANY_REQUESTS(
             HttpStatus.TOO_MANY_REQUESTS,

@@ -15,6 +15,11 @@ import {
 import { financeKeys } from '@/features/finance/queries/finance.keys'
 import { managerFinanceKeys } from '@/features/manager/queries/manager-finance.keys'
 
+import mediaService from '@/features/media/services/media.service'
+import { mediaKeys } from '@/features/media/queries/media.keys'
+import { toast } from '@/shared/stores/toast.store'
+import { getErrorMessage } from '@/shared/lib/errors/api-error'
+
 import useAuthStore from '@/features/auth/stores/auth.store'
 import useLogout from '@/features/auth/hooks/useLogout'
 import { ROUTES } from '@/routes/paths'
@@ -261,6 +266,23 @@ function useNotificationNavigation({ onClose, markAsRead }) {
         })
 
         navigate(`${ROUTES.FINANCE}#expenses`)
+        return
+      }
+
+      case 'COMMENT_REPLIED': {
+        if (item.relatedResourceType !== 'COMMENT' || item.relatedResourceId == null) return
+
+        try {
+          // Thông báo chỉ có commentId -> lấy mediaId, rồi lấy matchId.
+          const comment = await mediaService.getComment(item.relatedResourceId)
+          const media = await mediaService.getById(comment.mediaId)
+
+          await queryClient.invalidateQueries({ queryKey: mediaKeys.comments(comment.mediaId) })
+
+          navigate(`${ROUTES.MATCH_VIDEOS(media.matchId)}?v=${comment.mediaId}&c=${comment.id}`)
+        } catch (error) {
+          toast.error('Không thể mở bình luận', getErrorMessage(error))
+        }
         return
       }
 

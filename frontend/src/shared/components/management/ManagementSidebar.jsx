@@ -8,6 +8,8 @@ import {
   UserPlus,
   History,
   WalletCards,
+  Calendar,
+  Images,
 } from 'lucide-react'
 
 import Logo from '@/shared/components/common/Logo'
@@ -23,6 +25,8 @@ const ICONS = {
   'membership-requests': UserPlus,
   history: History,
   wallet: WalletCards,
+  calendar: Calendar,
+  media: Images,
 }
 
 // Sidebar dùng chung, nhận cấu hình riêng từ từng khu vực.

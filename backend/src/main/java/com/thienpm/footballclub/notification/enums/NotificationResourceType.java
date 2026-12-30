@@ -1,7 +1,6 @@
 package com.thienpm.footballclub.notification.enums;
 
 public enum NotificationResourceType {
-
     USER,
     MEMBERSHIP_REQUEST,
     MEMBERSHIP,
@@ -10,6 +9,5 @@ public enum NotificationResourceType {
     PAYMENT,
     EXPENSE,
     COMMENT
-
 }
 

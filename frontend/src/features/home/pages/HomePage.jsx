@@ -4,13 +4,15 @@ import UpcomingEventsSection from "@/features/home/components/UpcomingEventsSect
 import GallerySection from "@/features/home/components/GallerySection";
 import VenueStrip from "@/features/home/components/VenueStrip";
 import JoinCtaSection from "@/features/home/components/JoinCtaSection";
+import MatchVideosSection from "@/features/home/components/MatchVideosSection";
 
 function HomePage() {
   return (
     <>
       <HeroSection />
-      <AboutSection />
+      <MatchVideosSection />
       <UpcomingEventsSection />
+      <AboutSection />
       <GallerySection />
       <VenueStrip />
       <JoinCtaSection />

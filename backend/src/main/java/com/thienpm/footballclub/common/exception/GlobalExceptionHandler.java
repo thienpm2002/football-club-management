@@ -10,7 +10,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -182,6 +185,28 @@ public class GlobalExceptionHandler {
                 .body(body);
     }
 
+    @ExceptionHandler({
+            HttpMessageNotReadableException.class,
+            MissingServletRequestParameterException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleBadRequest(
+            Exception ex,
+            HttpServletRequest request
+    ) {
+        return buildError(HttpStatus.BAD_REQUEST, "Dữ liệu gửi lên không hợp lệ.",
+                "INVALID_REQUEST", request);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiErrorResponse> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException ex,
+            HttpServletRequest request
+    ) {
+        return buildError(HttpStatus.METHOD_NOT_ALLOWED, "Phương thức không được hỗ trợ.",
+                "METHOD_NOT_ALLOWED", request);
+    }
+
+
     // Xử lý các lỗi nghiệp vụ
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiErrorResponse> handleBusinessException(
@@ -273,6 +298,17 @@ public class GlobalExceptionHandler {
 
     private boolean isRefreshEndpoint(HttpServletRequest request) {
         return request.getRequestURI().endsWith("/api/v1/auth/refresh");
+    }
+
+    private ResponseEntity<ApiErrorResponse> buildError(
+            HttpStatus status,
+            String message,
+            String code,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity.status(status).body(new ApiErrorResponse(
+                false, message, code, List.of(), Instant.now(), request.getRequestURI()
+        ));
     }
 
 }

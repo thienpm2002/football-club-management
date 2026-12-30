@@ -1,34 +1,53 @@
-import { useEffect, useState } from 'react'
+import {
+  keepPreviousData,
+  useQuery,
+} from '@tanstack/react-query'
+
 import eventService from '@/features/event/services/event.service'
+import { eventKeys } from '@/features/event/queries/event.keys'
 
-// Trả về { events, isLoading, error, reload }.
-function useEvents() {
-  const [state, setState] = useState({ events: [], isLoading: true, error: null })
-  const [reloadKey, setReloadKey] = useState(0)
-
-  useEffect(() => {
-    let cancelled = false
-
-    eventService
-      .list()
-      .then((events) => {
-        if (!cancelled) setState({ events, isLoading: false, error: null })
-      })
-      .catch((error) => {
-        if (!cancelled) setState({ events: [], isLoading: false, error })
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [reloadKey])
-
-  function reload() {
-    setState((current) => ({ ...current, isLoading: true, error: null }))
-    setReloadKey((key) => key + 1)
+function useEvents({
+  keyword = '',
+  status,
+  fromDate,
+  toDate,
+  page = 0,
+  size = 100,
+  sortBy = 'startAt',
+  sortDirection = 'DESC',
+} = {}) {
+  const params = {
+    keyword: keyword.trim(),
+    status,
+    fromDate,
+    toDate,
+    page,
+    size,
+    sortBy,
+    sortDirection,
   }
 
-  return { ...state, reload }
+  const query = useQuery({
+    queryKey: eventKeys.list(params),
+    queryFn: () => eventService.list(params),
+    placeholderData: keepPreviousData,
+  })
+
+  const pagination = query.data?.pagination ?? {}
+
+  return {
+    events: query.data?.items ?? [],
+    pagination,
+
+    totalElements: pagination.totalElements ?? 0,
+    totalPages: pagination.totalPages ?? 0,
+
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    error: query.error,
+
+    reload: query.refetch,
+  }
 }
 
 export default useEvents

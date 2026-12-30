@@ -21,14 +21,20 @@ public class RedisConfig {
     @Bean(destroyMethod = "shutdown")
     public RedisClient bucket4jRedisClient(
             @Value("${spring.data.redis.host:localhost}") String host,
-            @Value("${spring.data.redis.port:6379}") int port
+            @Value("${spring.data.redis.port:6379}") int port,
+            @Value("${spring.data.redis.password:}") String password,
+            @Value("${spring.data.redis.ssl.enabled:false}") boolean ssl
     ) {
-        RedisURI redisURI = RedisURI.builder()
+        RedisURI.Builder builder = RedisURI.builder()
                 .withHost(host)
                 .withPort(port)
-                .build();
+                .withSsl(ssl);
 
-        return RedisClient.create(redisURI);
+        if (!password.isBlank()) {
+            builder.withPassword((CharSequence) password);
+        }
+
+        return RedisClient.create(builder.build());
     }
 
     @Bean(destroyMethod = "close")

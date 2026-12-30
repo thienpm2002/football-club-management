@@ -2,6 +2,7 @@ export const ROUTES = {
   HOME: '/',
   EVENTS: '/events',
   EVENT_DETAIL: (id = ':id') => `/events/${id}`,
+  MATCH_VIDEOS: (id = ':matchId') => `/matches/${id}/videos`,
   MEDIA: '/media',
   ABOUT: '/about',
 
@@ -32,6 +33,10 @@ export const ROUTES = {
   MANAGER_MEMBERSHIP_REQUESTS: '/manager/membership-requests',
   MANAGER_MEMBERS: '/manager/members',
   MANAGER_MEMBER_HISTORY: '/manager/member-history',
+  MANAGER_EVENTS: '/manager/events',
+  MANAGER_EVENT_DETAIL: (id = ':eventId') =>
+  `/manager/events/${id}`,
+  MANAGER_MEDIA: '/manager/media',
 
   ACCOUNT: '/account',
   ACCOUNT_SECURITY: '/account?tab=security',

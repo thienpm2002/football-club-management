@@ -24,8 +24,8 @@ public class RefreshTokenCookieService {
                 .from("refresh_token", value)
                 .httpOnly(true)
                 .secure(refreshTokenProperties.cookieSecure())
-                .sameSite("Lax")
-                .path("/api/v1/auth")
+                .sameSite(refreshTokenProperties.cookieSameSite())
+                .path(refreshTokenProperties.cookiePath())
                 .maxAge(maxAge)
                 .build();
     }

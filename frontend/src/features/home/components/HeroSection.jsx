@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import Icon from "@/shared/components/common/Icon";
 import { ROUTES } from "@/routes/paths";
-import { HERO_IMAGE } from "@/features/home/lib/mockData";
-
+import { DEFAULT_COVER } from "@/shared/lib/defaultImages";
+import useHomeHero from "@/features/media/hooks/useHomeHero";
 import useAuthStore from '@/features/auth/stores/auth.store'
 
 const FEATURES = [
@@ -14,17 +14,19 @@ const FEATURES = [
 export default function HeroSection() {
 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  const { hero } = useHomeHero()
   
   return (
     <section className="relative w-full overflow-hidden bg-on-background text-on-primary">
       <div className="absolute inset-0 z-0">
         <img
-          src={HERO_IMAGE}
+          src={hero?.imageUrl ?? DEFAULT_COVER}
           alt=""
-          className="size-full scale-105 object-cover object-center opacity-40 transition-transform duration-1000 ease-out hover:scale-100"
+          className="size-full object-cover object-[center_75%]"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-on-background via-on-background/70 to-transparent" />
-        <div className="absolute inset-0 bg-linear-to-r from-primary-container/85 via-on-background/60 to-secondary/30 mix-blend-multiply" />
+        {/* Chỉ tối vừa đủ ở phía dưới và bên trái để chữ đọc được; phần còn lại giữ ảnh rõ */}
+        <div className="absolute inset-0 bg-linear-to-t from-on-background/85 via-on-background/30 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-r from-on-background/55 via-on-background/15 to-transparent" />
       </div>
 
       <div className="relative z-10 mx-auto flex min-h-140 max-w-7xl flex-col justify-end px-4 py-space-xl sm:px-6 lg:min-h-160 lg:px-8 lg:py-28">

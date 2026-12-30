@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { DEFAULT_MEDIA_EVENT, DEFAULT_MEDIA_TYPE } from '@/features/media/lib/media'
 
-const TYPE_VALUES = ['all', 'photo', 'video']
+const TYPE_VALUES = ['all', 'photo', 'video', 'match']
 
 // Loại, sự kiện và trang nằm trên URL (?type=video&event=7&page=2). Từ khóa chỉ giữ trong state.
 function useMediaFilters() {

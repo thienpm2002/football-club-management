@@ -52,7 +52,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static com.thienpm.footballclub.finance.testsupport.BusinessAssertions.assertBusinessError;
+import static com.thienpm.footballclub.support.BusinessAssertions.assertBusinessError;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;

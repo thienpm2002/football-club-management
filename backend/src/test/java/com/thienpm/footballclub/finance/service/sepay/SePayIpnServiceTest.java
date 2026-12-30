@@ -20,7 +20,7 @@ import org.mockito.quality.Strictness;
 
 import java.util.stream.Stream;
 
-import static com.thienpm.footballclub.finance.testsupport.BusinessAssertions.assertBusinessError;
+import static com.thienpm.footballclub.support.BusinessAssertions.assertBusinessError;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)

@@ -1,5 +1,6 @@
 package com.thienpm.footballclub.config.security;
 
+import com.thienpm.footballclub.config.properties.CorsProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
@@ -12,13 +13,10 @@ import java.util.List;
 public class CorsConfig {
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(CorsProperties properties) {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Frontend React + Vite
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:5173")
-        );
+        configuration.setAllowedOrigins(properties.allowedOrigins());
 
         // Các HTTP methods frontend được phép gọi
         configuration.setAllowedMethods(

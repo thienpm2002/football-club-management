@@ -1,36 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+
 import eventService from '@/features/event/services/event.service'
+import { eventKeys } from '@/features/event/queries/event.keys'
 
-// Trả về { event, isLoading, error, reload } cho 1 sự kiện. Đổi id sẽ tự về trạng thái đang tải.
 function useEvent(id) {
-  const [reloadKey, setReloadKey] = useState(0)
-  const [result, setResult] = useState({ key: null, event: null, error: null })
-  const key = `${id}:${reloadKey}`
-
-  useEffect(() => {
-    let cancelled = false
-
-    eventService
-      .getById(id)
-      .then((event) => {
-        if (!cancelled) setResult({ key, event, error: null })
-      })
-      .catch((error) => {
-        if (!cancelled) setResult({ key, event: null, error })
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [id, key])
-
-  const isCurrent = result.key === key
+  const query = useQuery({
+    queryKey: eventKeys.detail(id),
+    queryFn: () => eventService.getById(id),
+    enabled: Boolean(id),
+    refetchInterval: 60_000,
+  })
 
   return {
-    event: isCurrent ? result.event : null,
-    error: isCurrent ? result.error : null,
-    isLoading: !isCurrent,
-    reload: () => setReloadKey((current) => current + 1),
+    event: query.data ?? null,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    error: query.error,
+    reload: query.refetch,
   }
 }
 

@@ -240,3 +240,15 @@ body {
   --text-label-sm--letter-spacing: 0.04em;
   --text-label-sm--font-weight: 600;
 }
+
+@keyframes comment-focus {
+
+  0%,
+  75% {
+    outline-color: var(--primary);
+  }
+
+  100% {
+    outline-color: transparent;
+  }
+}

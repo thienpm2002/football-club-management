@@ -21,6 +21,8 @@ import {
   Trash2,
   FilePlus2,
   FileX2,
+  CalendarDays,
+  Trophy,
 } from 'lucide-react'
 
 import { AUDIT_ACTIONS } from '@/features/admin/lib/admin'
@@ -143,6 +145,40 @@ const META = {
   },
   OPENING_BALANCE_CANCELLED: {
     icon: WalletCards,
+    tone: 'bg-error-container/20 text-error',
+  },
+
+  EVENT_CREATED: {
+    icon: CalendarDays,
+    tone: 'bg-primary-soft text-primary',
+  },
+  EVENT_UPDATED: {
+    icon: Pencil,
+    tone: 'bg-secondary-fixed text-on-secondary-fixed-variant',
+  },
+  EVENT_CANCELLED: {
+    icon: CalendarDays,
+    tone: 'bg-error-container/20 text-error',
+  },
+  EVENT_COMPLETED: {
+    icon: CalendarDays,
+    tone: 'bg-green-100 text-green-700',
+  },
+
+  MATCH_CREATED: {
+    icon: Trophy,
+    tone: 'bg-primary-soft text-primary',
+  },
+  MATCH_UPDATED: {
+    icon: Pencil,
+    tone: 'bg-secondary-fixed text-on-secondary-fixed-variant',
+  },
+  MATCH_RESULT_UPDATED: {
+    icon: Trophy,
+    tone: 'bg-green-100 text-green-700',
+  },
+  MATCH_CANCELLED: {
+    icon: Trophy,
     tone: 'bg-error-container/20 text-error',
   },
 }

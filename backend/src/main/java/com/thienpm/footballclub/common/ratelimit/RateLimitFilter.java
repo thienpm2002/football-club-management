@@ -85,15 +85,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 case "/api/v1/auth/login" -> "login";
                 case "/api/v1/auth/register" -> "register";
                 case "/api/v1/auth/forgot-password" -> "forgot-password";
+                case "/api/v1/auth/verify-email" -> "verify-email";
                 case "/api/v1/auth/resend-verification" -> "resend-verification";
                 case "/api/v1/auth/reset-password" -> "reset-password";
                 default -> null;
             };
-        }
-
-        if (HttpMethod.GET.matches(method)
-                && "/api/v1/auth/verify-email".equals(path)) {
-            return "verify-email";
         }
 
         return null;
