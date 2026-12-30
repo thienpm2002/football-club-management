@@ -11,7 +11,7 @@ import { ROUTES } from '@/routes/paths'
 import { getErrorMessage } from '@/shared/lib/errors/api-error'
 
 // Khách chưa đăng nhập chỉ thấy lời mời đăng nhập. onSubmit(content) trả Promise.
-function CommentForm({ canComment, onSubmit }) {
+function CommentForm({ canComment, onSubmit, label = 'Đóng góp ý kiến', autoFocus = false }) {
   const [content, setContent] = useState('')
   const [isPosting, setIsPosting] = useState(false)
   const [error, setError] = useState('')
@@ -54,11 +54,12 @@ function CommentForm({ canComment, onSubmit }) {
     <form onSubmit={handleSubmit} className="space-y-2" noValidate>
       <div className="flex items-center gap-1.5 text-label-sm font-bold text-on-surface">
         <PenLine size={16} className="text-primary" />
-        Đóng góp ý kiến
+        {label}
       </div>
 
       <textarea
         aria-label="Nội dung bình luận"
+        autoFocus={autoFocus}
         value={content}
         onChange={(event) => setContent(event.target.value)}
         maxLength={COMMENT_MAX_LENGTH}
@@ -71,7 +72,7 @@ function CommentForm({ canComment, onSubmit }) {
 
       <div className="flex items-center justify-between gap-3">
         <span className="text-[11px] text-on-surface-variant">
-          {content.length}/{COMMENT_MAX_LENGTH} • Bình luận hiển thị công khai
+          {content.length}/{COMMENT_MAX_LENGTH}
         </span>
 
         <Button type="submit" size="sm" disabled={!content.trim() || isPosting}>

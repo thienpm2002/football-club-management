@@ -199,10 +199,16 @@ public class CloudinaryStorageService implements StorageService {
                 case THUMBNAIL ->
                         url = url.transformation(thumbnail());
 
+                case COVER ->
+                        url = url.transformation(cover());
+
                 case ORIGINAL -> {
                     // Không áp dụng transformation
                 }
             }
+        } else if (variant == ImageVariant.THUMBNAIL) {
+            // Poster của video: khung hình đầu tiên, xuất ra JPG.
+            url = url.transformation(videoPoster()).format("jpg");
         }
 
         return url.generate(key);
@@ -220,8 +226,16 @@ public class CloudinaryStorageService implements StorageService {
                 .type(TYPE_AUTHENTICATED)
                 .signed(true);
 
-        if (kind == MediaKind.IMAGE && variant == ImageVariant.THUMBNAIL) {
-            url = url.transformation(thumbnail());
+        if (kind == MediaKind.IMAGE) {
+            switch (variant) {
+                case THUMBNAIL -> url = url.transformation(thumbnail());
+                case COVER -> url = url.transformation(cover());
+                default -> {
+                    // Không áp dụng transformation
+                }
+            }
+        } else if (variant == ImageVariant.THUMBNAIL) {
+            url = url.transformation(videoPoster()).format("jpg");
         }
 
         return url.generate(key);
@@ -242,6 +256,23 @@ public class CloudinaryStorageService implements StorageService {
                 .width(480)
                 .crop("limit")
                 .fetchFormat("auto")
+                .quality("auto");
+    }
+
+    // Ảnh bìa sự kiện / ảnh trang chủ / ảnh xem lớn: đủ nét, nhẹ hơn ảnh gốc nhiều.
+    private Transformation<?> cover() {
+        return new Transformation<>()
+                .width(1600)
+                .crop("limit")
+                .fetchFormat("auto")
+                .quality("auto");
+    }
+
+    private Transformation<?> videoPoster() {
+        return new Transformation<>()
+                .startOffset("0")
+                .width(960)
+                .crop("limit")
                 .quality("auto");
     }
 

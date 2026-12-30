@@ -22,6 +22,8 @@ public enum NotificationType {
     PAYMENT_FAILED,
     PAYMENT_EXPIRED,
 
-    EXPENSE_CREATED
+    EXPENSE_CREATED,
+
+    COMMENT_REPLIED
 }
 

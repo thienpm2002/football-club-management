@@ -3,8 +3,7 @@ import { ROUTES } from './paths'
 export const PUBLIC_NAV_ITEMS = [
   { label: 'Trang chủ', to: ROUTES.HOME, end: true },
   { label: 'Sự kiện & Trận đấu', to: ROUTES.EVENTS },
-  { label: 'Thư viện ảnh', to: ROUTES.MEDIA },
-  { label: 'Giới thiệu CLB', to: ROUTES.ABOUT },
+  { label: 'Thư viện', to: ROUTES.MEDIA },
 ]
 
 export const MANAGER_NAV_ITEMS = [
@@ -13,6 +12,8 @@ export const MANAGER_NAV_ITEMS = [
   { icon: 'users', label: 'Quản lý thành viên', to: ROUTES.MANAGER_MEMBERS },
   { icon: 'history', label: 'Lịch sử thành viên', to: ROUTES.MANAGER_MEMBER_HISTORY },
   { icon: 'wallet', label: 'Quản lý tài chính', to: ROUTES.MANAGER_FINANCE },
+  { icon: 'calendar', label: 'Sự kiện & Trận đấu', to: ROUTES.MANAGER_EVENTS },
+  { icon: 'media', label: 'Thư viện ảnh', to: ROUTES.MANAGER_MEDIA },
 ]
 
 // key dùng để chọn icon trong AdminSidebar.

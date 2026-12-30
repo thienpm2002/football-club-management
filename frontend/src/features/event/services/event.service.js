@@ -1,33 +1,52 @@
-import { MOCK_EVENTS } from '@/features/event/lib/mockEvents'
-import { MOCK_EVENT_DETAILS } from '@/features/event/lib/mockEventDetails'
+import api from '@/api/axios'
 
-const MOCK_DELAY_MS = 400
+import { mapEventResponse } from '@/features/event/lib/events'
 
-function wait() {
-  return new Promise((resolve) => setTimeout(resolve, MOCK_DELAY_MS))
+const BASE_URL = '/events'
+
+function normalizePage(response) {
+  const payload = response?.data ?? response
+
+  return {
+    items: Array.isArray(payload?.items)
+      ? payload.items.map(mapEventResponse)
+      : [],
+    pagination: payload?.pagination ?? null,
+  }
 }
 
 const eventService = {
-  // TODO: khi có API, thay bằng:
-  //   const res = await api.get('/events')
-  //   return res.data
-  async list() {
-    await wait()
-    return MOCK_EVENTS
+  async list({
+    keyword = '',
+    status,
+    fromDate,
+    toDate,
+    page = 0,
+    size = 6,
+    sortBy = 'startAt',
+    sortDirection = 'DESC',
+  } = {}) {
+    const response = await api.get(BASE_URL, {
+      params: {
+        keyword: keyword.trim() || undefined,
+        status: status || undefined,
+        fromDate: fromDate || undefined,
+        toDate: toDate || undefined,
+        page,
+        size,
+        sortBy,
+        sortDirection,
+      },
+    })
+
+    return normalizePage(response)
   },
 
-  // Trả về event kèm matches[] và gallery[] (mặc định rỗng).
-  // Không có thì ném lỗi với apiError.code = 'EVENT_NOT_FOUND' (khi có API, map từ HTTP 404).
-  async getById(id) {
-    await wait()
-
-    const event = MOCK_EVENTS.find((item) => String(item.id) === String(id))
-    if (!event) {
-      throw Object.assign(new Error('Event not found'), { apiError: { code: 'EVENT_NOT_FOUND' } })
-    }
-
-    return { matches: [], gallery: [], ...event, ...MOCK_EVENT_DETAILS[event.id] }
+  async getById(eventId) {
+    const response = await api.get(`${BASE_URL}/${eventId}`)
+    return mapEventResponse(response?.data ?? response)
   },
+
 }
 
 export default eventService

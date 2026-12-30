@@ -1,5 +1,6 @@
 package com.thienpm.footballclub.storage;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 public final class StorageKeys {
@@ -28,5 +29,12 @@ public final class StorageKeys {
     public static boolean isExpenseEvidenceKeyOf(long expenseId, String key) {
         return key != null
                 && key.matches("expense-evidences/" + expenseId + "/" + UUID_REGEX);
+    }
+
+    /** media/{yyyy}/{MM}/{uuid}: không có đuôi file. */
+    public static String newMediaKey() {
+        LocalDate today = LocalDate.now();
+        return "media/%d/%02d/%s".formatted(
+                today.getYear(), today.getMonthValue(), UUID.randomUUID());
     }
 }

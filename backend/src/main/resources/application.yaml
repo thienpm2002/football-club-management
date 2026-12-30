@@ -15,6 +15,32 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  datasource:
+    hikari:
+      data-source-properties:
+        connectionTimeZone: "+07:00"
+        forceConnectionTimeZoneToSession: true
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_APP_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+  data:
+    redis:
+      timeout: 2s
+
 logging:
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{requestId:-}] %logger{36} - %msg%n"
@@ -101,3 +127,7 @@ sepay:
   payment-expiration-minutes: 10
   expiration-check-interval-ms: 60000
 
+management:
+  health:
+    mail:
+      enabled: false

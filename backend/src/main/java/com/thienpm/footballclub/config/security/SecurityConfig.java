@@ -4,6 +4,7 @@ import com.thienpm.footballclub.common.ratelimit.RateLimitFilter;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -61,6 +62,8 @@ public class SecurityConfig {
 
                         .requestMatchers("/api/v1/auth/logout-all").authenticated()
 
+                        .requestMatchers(HttpMethod.GET, "/api/v1/media/manager").authenticated()
+
                         .requestMatchers(
                                 "/api/v1/auth/csrf",
                                 "/api/v1/auth/**")
@@ -69,6 +72,25 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/v1/payments/webhooks/sepay"
                         ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                // Sự kiện, trận đấu
+                                "/api/v1/events",
+                                "/api/v1/events/*",
+                                "/api/v1/events/*/matches",
+                                "/api/v1/matches/*",
+                                // Media
+                                "/api/v1/media",
+                                "/api/v1/media/*",
+                                "/api/v1/media/*/access-url",
+                                // Bình luận
+                                "/api/v1/media/*/comments",
+                                "/api/v1/comments/*",
+                                "/api/v1/comments/*/replies"
+                        ).permitAll()
+
+                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
 
                         .anyRequest().authenticated()
                 )

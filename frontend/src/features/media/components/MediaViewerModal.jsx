@@ -1,18 +1,18 @@
 import { Dialog } from '@base-ui/react/dialog'
 import { Link } from 'react-router-dom'
-import { CalendarDays, ChevronLeft, ChevronRight, CircleUserRound, X } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, EyeOff, Lock, X } from 'lucide-react'
 
-import CommentForm from '@/features/media/components/CommentForm'
-import { formatShortDate, formatRelativeTime } from '@/shared/lib/utils'
+import MediaComments from '@/features/media/components/MediaComments'
+import { formatShortDate } from '@/shared/lib/utils'
 import { ROUTES } from '@/routes/paths'
 
-function ViewerBody({ item, eventTitle, position, canComment, onAddComment, onPrev, onNext }) {
+function ViewerBody({ item, eventTitle, position, actions, onPrev, onNext }) {
   const isVideo = item.type === 'video'
 
   return (
     <>
       {/* Khung ảnh / video */}
-      <div className="relative flex min-h-70 w-full items-center justify-center bg-on-background lg:min-h-115 lg:w-3/5">
+      <div className="relative flex min-h-70 w-full items-center justify-center bg-on-background lg:min-h-0 lg:w-[68%]">
         {isVideo ? (
           <video
             key={item.id}
@@ -20,12 +20,12 @@ function ViewerBody({ item, eventTitle, position, canComment, onAddComment, onPr
             poster={item.image ?? undefined}
             controls
             preload="metadata"
-            className="max-h-[70vh] w-full object-contain"
+            className="max-h-[70vh] w-full object-contain lg:h-full lg:max-h-none"
           >
             Trình duyệt của bạn không hỗ trợ phát video.
           </video>
         ) : (
-          <img key={item.id} src={item.image} alt={item.title} className="max-h-[70vh] w-full object-contain" />
+          <img key={item.id} src={item.image} alt={item.title} className="max-h-[70vh] w-full object-contain lg:h-full lg:max-h-none" />
         )}
 
         <button
@@ -54,7 +54,7 @@ function ViewerBody({ item, eventTitle, position, canComment, onAddComment, onPr
       </div>
 
       {/* Thông tin + bình luận */}
-      <div className="flex w-full flex-col gap-5 overflow-y-auto p-5 lg:w-2/5 lg:p-6">
+      <div className="flex w-full flex-col gap-5 overflow-y-auto p-5 lg:w-[32%] lg:p-6">
         <div className="flex flex-col gap-2.5 pr-8">
           {eventTitle && item.eventId ? (
             <Link
@@ -73,51 +73,33 @@ function ViewerBody({ item, eventTitle, position, canComment, onAddComment, onPr
 
           <Dialog.Title className="text-headline-md leading-tight font-bold text-on-surface">{item.title}</Dialog.Title>
 
-          <div className="flex items-center gap-2 text-body-sm text-on-surface-variant">
-            <span className="flex items-center gap-1">
-              <CircleUserRound size={16} className="text-primary" />
-              {item.author.name}
-            </span>
-            <span>•</span>
-            <span>{formatShortDate(item.createdAt)}</span>
-          </div>
+          <p className="text-body-sm text-on-surface-variant">{formatShortDate(item.createdAt)}</p>
 
           {item.description && (
             <Dialog.Description className="text-body-sm leading-relaxed text-on-surface-variant">
               {item.description}
             </Dialog.Description>
           )}
-        </div>
 
-        <section className="flex flex-col gap-2">
-          <h3 className="text-label-md font-bold tracking-wider text-on-surface uppercase">
-            Bình luận cộng đồng ({item.comments.length})
-          </h3>
-
-          {item.comments.length === 0 ? (
-            <p className="rounded-lg bg-surface-container-low p-3 text-body-sm text-on-surface-variant">
-              Chưa có bình luận nào. Hãy là người đầu tiên chia sẻ cảm nhận!
-            </p>
-          ) : (
-            <ul className="space-y-2">
-              {item.comments.map((comment) => (
-                <li key={comment.id} className="flex flex-col gap-0.5 rounded-lg bg-surface-container-low p-3">
-                  <div className="flex items-center justify-between gap-2 text-label-sm font-bold text-on-surface">
-                    <span>{comment.author.name}</span>
-                    <span className="text-[11px] font-normal text-on-surface-variant">
-                      {formatRelativeTime(comment.createdAt)}
-                    </span>
-                  </div>
-                  <p className="text-body-sm text-on-surface">{comment.content}</p>
-                </li>
-              ))}
-            </ul>
+          {(item.isHidden || item.isPrivate) && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {item.isHidden && (
+                <span className="inline-flex items-center gap-1 rounded bg-surface-container px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
+                  <EyeOff size={11} /> ĐÃ ẨN
+                </span>
+              )}
+              {item.isPrivate && (
+                <span className="inline-flex items-center gap-1 rounded bg-surface-container px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">
+                  <Lock size={11} /> CHỈ THÀNH VIÊN
+                </span>
+              )}
+            </div>
           )}
-        </section>
-
-        <div className="mt-auto border-t border-surface-dim/50 pt-4">
-          <CommentForm key={item.id} canComment={canComment} onSubmit={(content) => onAddComment(item.id, content)} />
         </div>
+        {actions}
+
+        {/* Chỉ video của trận đấu mới có bình luận */}
+        {item.type === 'video' && item.matchId && <MediaComments key={item.id} mediaId={item.id} />}
       </div>
     </>
   )
@@ -125,7 +107,7 @@ function ViewerBody({ item, eventTitle, position, canComment, onAddComment, onPr
 
 // item = null thì đóng. position: { index, total, hasPrev, hasNext }.
 // Phím ← → chuyển ảnh (bỏ qua khi đang gõ bình luận hoặc đang tua video).
-function MediaViewerModal({ item, eventTitle, position, canComment, onAddComment, onPrev, onNext, onClose }) {
+function MediaViewerModal({ item, eventTitle, position, actions, onPrev, onNext, onClose }) {
   function handleKeyDown(event) {
     const tag = event.target.tagName
     if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'VIDEO') return
@@ -141,7 +123,7 @@ function MediaViewerModal({ item, eventTitle, position, canComment, onAddComment
 
         <Dialog.Popup
           onKeyDown={handleKeyDown}
-          className="fixed top-1/2 left-1/2 z-60 flex max-h-[92vh] w-[calc(100%-2rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl bg-card shadow-2xl outline-none animate-in fade-in zoom-in-95 duration-200 lg:flex-row"
+          className="fixed top-1/2 left-1/2 z-60 flex max-h-[92vh] w-[calc(100%-2rem)] max-w-7xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl bg-card shadow-2xl outline-none animate-in fade-in zoom-in-95 duration-200 lg:h-[88vh] lg:flex-row"
         >
           <Dialog.Close
             aria-label="Đóng xem chi tiết"
@@ -155,8 +137,7 @@ function MediaViewerModal({ item, eventTitle, position, canComment, onAddComment
               item={item}
               eventTitle={eventTitle}
               position={position}
-              canComment={canComment}
-              onAddComment={onAddComment}
+              actions={actions}
               onPrev={onPrev}
               onNext={onNext}
             />

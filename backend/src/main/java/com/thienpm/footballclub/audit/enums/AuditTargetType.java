@@ -7,5 +7,9 @@ public enum AuditTargetType {
     CONTRIBUTION_CAMPAIGN,
     CONTRIBUTION,
     PAYMENT,
-    EXPENSE
+    EXPENSE,
+    EVENT,
+    MATCH,
+    MEDIA,
+    COMMENT
 }

@@ -28,6 +28,10 @@ export const EventDetailPage = lazy(
   () => import('@/features/event/pages/EventDetailPage'),
 )
 
+export const MatchVideosPage = lazy(
+  () => import('@/features/event/pages/MatchVideosPage'),
+)
+
 export const MediaPage = lazy(
   () => import('@/features/media/pages/MediaPage'),
 )
@@ -86,6 +90,18 @@ export const ManagerMembersPage = lazy(
 
 export const ManagerMemberHistoryPage = lazy(
   () => import('@/features/manager/pages/ManagerMemberHistoryPage'),
+)
+
+export const ManagerEventsPage = lazy(
+  () => import('@/features/manager/pages/ManagerEventsPage'),
+)
+
+export const ManagerEventDetailPage = lazy(
+  () => import('@/features/manager/pages/ManagerEventDetailPage'),
+)
+
+export const ManagerMediaPage = lazy(
+  () => import('@/features/manager/pages/ManagerMediaPage'),
 )
 
 export const DashboardPage = lazy(

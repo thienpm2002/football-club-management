@@ -13,6 +13,7 @@ public final class ValidationErrorCodeMapper {
             Map.entry("Size", "INVALID_LENGTH"),
             Map.entry("Min", "OUT_OF_RANGE"),
             Map.entry("Max", "OUT_OF_RANGE"),
+            Map.entry("MaxBytes", "INVALID_LENGTH"),
             Map.entry("Positive", "INVALID_VALUE")
     );
 

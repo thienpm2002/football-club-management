@@ -1,16 +1,16 @@
-import { Image as ImageIcon, Video } from 'lucide-react'
+import { Image as ImageIcon, Trophy, Video } from 'lucide-react'
 
 import SearchField from '@/shared/components/common/SearchField'
 import SegmentedControl from '@/shared/components/common/SegmentedControl'
 import SelectField from '@/shared/components/common/SelectField'
 
-// counts: { all, photo, video } - tính trên kết quả đã lọc theo sự kiện + từ khóa.
 // eventOptions: [{ value, label }] (đã gồm mục "Tất cả").
-function MediaFilters({ type, eventId, search, counts, eventOptions, onTypeChange, onEventChange, onSearchChange }) {
+function MediaFilters({ type, eventId, search, eventOptions, onTypeChange, onEventChange, onSearchChange }) {
   const typeOptions = [
-    { value: 'all', label: 'Tất cả', count: counts.all },
-    { value: 'photo', label: 'Hình ảnh', icon: ImageIcon, count: counts.photo },
-    { value: 'video', label: 'Video', icon: Video, count: counts.video },
+    { value: 'all', label: 'Tất cả' },
+    { value: 'photo', label: 'Hình ảnh', icon: ImageIcon },
+    { value: 'video', label: 'Video', icon: Video },
+    { value: 'match', label: 'Video trận đấu', icon: Trophy },
   ]
 
   return (

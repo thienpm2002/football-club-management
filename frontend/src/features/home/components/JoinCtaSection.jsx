@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Icon from "@/shared/components/common/Icon";
 import { ROUTES } from "@/routes/paths";
+import { DEFAULT_COVER } from '@/shared/lib/defaultImages'
 
 import useAuthStore from '@/features/auth/stores/auth.store'
 
@@ -17,12 +18,12 @@ export default function JoinCtaSection() {
   return (
     <section className="relative w-full overflow-hidden bg-primary py-space-xl text-on-primary lg:py-24">
       <div className="pointer-events-none absolute inset-0 opacity-10">
-        <svg className="size-full" preserveAspectRatio="none" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="500" cy="300" r="160" fill="none" stroke="currentColor" strokeWidth="2" />
-          <line x1="500" y1="0" x2="500" y2="600" stroke="currentColor" strokeWidth="2" />
-          <rect x="0" y="150" width="200" height="300" fill="none" stroke="currentColor" strokeWidth="2" />
-          <rect x="800" y="150" width="200" height="300" fill="none" stroke="currentColor" strokeWidth="2" />
-        </svg>
+        <img
+          src={DEFAULT_COVER}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 size-full object-cover"
+        />
       </div>
 
       <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center px-4 text-center sm:px-6 lg:px-8">

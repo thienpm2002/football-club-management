@@ -46,7 +46,9 @@ public class UserSessionService {
         UserSession session = new UserSession();
         session.setUser(user);
         session.setDeviceName(deviceName);
-        session.setUserAgent(userAgent);
+        session.setUserAgent(userAgent != null && userAgent.length() > 500
+                ? userAgent.substring(0, 500)
+                : userAgent);
         session.setIpAddress(ipAddress);
         session.setExpiresAt(
                 now.plusDays(sessionProperties.expirationDays())

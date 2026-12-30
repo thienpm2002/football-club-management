@@ -161,6 +161,32 @@ export const AUDIT_ACTIONS = {
   OPENING_BALANCE_CANCELLED: {
     label: 'Hủy số dư đầu kỳ',
   },
+
+  EVENT_CREATED: {
+    label: 'Tạo sự kiện',
+  },
+  EVENT_UPDATED: {
+    label: 'Cập nhật sự kiện',
+  },
+  EVENT_CANCELLED: {
+    label: 'Hủy sự kiện',
+  },
+  EVENT_COMPLETED: {
+    label: 'Hoàn thành sự kiện',
+  },
+
+  MATCH_CREATED: {
+    label: 'Tạo trận đấu',
+  },
+  MATCH_UPDATED: {
+    label: 'Cập nhật trận đấu',
+  },
+  MATCH_RESULT_UPDATED: {
+    label: 'Cập nhật tỷ số trận đấu',
+  },
+  MATCH_CANCELLED: {
+    label: 'Hủy trận đấu',
+  },
 }
 
 export const AUDIT_ACTION_VALUES = Object.keys(AUDIT_ACTIONS)
@@ -177,6 +203,8 @@ export const AUDIT_TARGET_TYPES = {
   CONTRIBUTION: 'Khoản đóng góp / số dư đầu kỳ',
   PAYMENT: 'Thanh toán',
   EXPENSE: 'Khoản chi',
+  EVENT: 'Sự kiện',
+  MATCH: 'Trận đấu',
 }
 
 export const AUDIT_TARGET_TYPE_VALUES = Object.keys(
@@ -212,6 +240,19 @@ const PAYMENT_STATUSES = {
   FAILED: 'Thất bại',
 }
 
+const EVENT_STATUSES = {
+  UPCOMING: 'Sắp diễn ra',
+  ONGOING: 'Đang diễn ra',
+  COMPLETED: 'Đã hoàn thành',
+  CANCELLED: 'Đã hủy',
+}
+
+const MATCH_STATUSES = {
+  SCHEDULED: 'Sắp diễn ra',
+  COMPLETED: 'Đã kết thúc',
+  CANCELLED: 'Đã hủy',
+}
+
 export function formatAuditTargetStatus(targetType, status) {
   if (status == null || status === '') return '—'
 
@@ -227,6 +268,12 @@ export function formatAuditTargetStatus(targetType, status) {
 
     case 'CONTRIBUTION_CAMPAIGN':
       return CAMPAIGN_STATUSES[status] ?? status
+
+    case 'EVENT':
+      return EVENT_STATUSES[status] ?? status
+
+    case 'MATCH':
+      return MATCH_STATUSES[status] ?? status  
 
     default:
       return status
@@ -290,6 +337,14 @@ export const CHANGE_FIELD_LABELS = {
 
   reason: 'Lý do',
   changed: 'Nội dung thay đổi',
+
+  opponent: 'Đối thủ',
+  clubScore: 'Tỷ số CLB',
+  opponentScore: 'Tỷ số đối thủ',
+  homeScore: 'Tỷ số CLB',
+  awayScore: 'Tỷ số đối thủ',
+  cancelledMatchIds: 'Các trận đấu đã hủy',
+  location: 'Địa điểm',
 }
 
 // ======================================================

@@ -104,7 +104,42 @@ export const API_ERROR_MESSAGES = {
   EXPENSE_EVIDENCE_LIMIT_EXCEEDED: 'Mỗi khoản chi chỉ được có tối đa 10 chứng từ.',
   EXPENSE_EVIDENCE_ALREADY_ADDED: 'Chứng từ này đã được thêm vào khoản chi.',
 
+  // Event
+  EVENT_NOT_FOUND: 'Sự kiện này không tồn tại hoặc đã bị gỡ.',
+  EVENT_NOT_EDITABLE: 'Sự kiện không còn cho phép chỉnh sửa.',
+  EVENT_NOT_CANCELLABLE: 'Sự kiện không thể hủy ở trạng thái hiện tại.',
+  EVENT_NOT_COMPLETABLE: 'Chỉ có thể hoàn thành sự kiện đang diễn ra.',
+  EVENT_HAS_SCHEDULED_MATCHES: 'Còn trận chưa kết thúc. Hãy nhập tỷ số hoặc hủy trận trước.',
+  EVENT_CLOSED_FOR_MATCHES: 'Sự kiện đã đóng, không thể thay đổi trận đấu.',
+  EVENT_COVER_INVALID: 'Chỉ ảnh công khai, đang hiển thị và thuộc sự kiện này mới đặt được làm ảnh bìa.',
+  MATCH_NOT_FOUND: 'Không tìm thấy trận đấu.',
+  MATCH_NOT_EDITABLE: 'Chỉ có thể sửa trận chưa kết thúc.',
+  MATCH_NOT_CANCELLABLE: 'Chỉ có thể hủy trận chưa kết thúc.',
+  MATCH_RESULT_NOT_UPDATABLE: 'Không thể nhập tỷ số cho trận đã hủy hoặc chưa bắt đầu.',
+  MATCH_TIME_OUT_OF_EVENT: 'Giờ trận đấu phải nằm trong thời gian của sự kiện.',
+  MATCH_TEAMS_MUST_DIFFER: 'Hai đội thi đấu phải khác nhau.',
 
+  // Media
+  MEDIA_NOT_FOUND: 'Không tìm thấy ảnh hoặc video.',
+  MEDIA_INVALID_TYPE: 'Định dạng tệp không được hỗ trợ.',
+  MEDIA_TOO_LARGE: 'Tệp vượt quá dung lượng cho phép.',
+  MEDIA_CONTEXT_INVALID: 'Sự kiện hoặc trận đấu gắn kèm không hợp lệ.',
+  MEDIA_TOO_MANY_PENDING: 'Bạn đang có quá nhiều tệp chờ tải lên. Vui lòng thử lại sau.',
+  MEDIA_NOT_READY: 'Tệp chưa tải lên xong.',
+  MEDIA_NOT_HIDEABLE: 'Tệp này không thể ẩn.',
+  MEDIA_NOT_RESTORABLE: 'Tệp này không thể hiện lại.',
+  MEDIA_NOT_HERO_ELIGIBLE: 'Chỉ ảnh công khai đang hiển thị mới đặt được làm ảnh trang chủ.',
+  MEDIA_MATCH_NOT_COMPLETED: 'Chỉ trận đấu đã kết thúc mới được tải video lên.',
+  MEDIA_MATCH_VIDEO_ONLY: 'Chỉ video mới được gắn vào trận đấu. Ảnh hãy gắn vào sự kiện.',
+
+  // Comment
+  COMMENT_NOT_FOUND: 'Không tìm thấy bình luận.',
+  COMMENT_MEMBERS_ONLY: 'Chỉ thành viên CLB mới được bình luận.',
+  COMMENT_MEDIA_NOT_SUPPORTED: 'Chỉ video của trận đấu mới có bình luận.',
+  COMMENT_NOT_HIDEABLE: 'Chỉ có thể ẩn bình luận đang hiển thị.',
+  COMMENT_NOT_RESTORABLE: 'Chỉ có thể khôi phục bình luận đang bị ẩn.',
+  INVALID_COMMENT_CURSOR: 'Không thể tải thêm bình luận. Vui lòng tải lại trang.',
+  
   // Rate limiting
   TOO_MANY_REQUESTS: 'Bạn đã thực hiện quá nhiều yêu cầu. Vui lòng thử lại sau.',
 
@@ -112,8 +147,6 @@ export const API_ERROR_MESSAGES = {
   VALIDATION_ERROR: 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.',
   INTERNAL_SERVER_ERROR: 'Hệ thống đang gặp sự cố. Vui lòng thử lại sau.',
 
-  // Frontend synthetic errors
-  EVENT_NOT_FOUND: 'Sự kiện này không tồn tại hoặc đã bị gỡ.',
 }
 
 export const VALIDATION_ERROR_MESSAGES = {

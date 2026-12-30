@@ -4,5 +4,6 @@ public enum ImageVariant {
     ORIGINAL,
     AVATAR_SMALL,
     AVATAR,
-    THUMBNAIL
+    THUMBNAIL,
+    COVER
 }

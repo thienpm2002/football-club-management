@@ -15,6 +15,7 @@ import {
   HomePage,
   EventsPage,
   EventDetailPage,
+  MatchVideosPage,
   MediaPage,
   AccountPage,
   MembershipRequestHistoryPage,
@@ -30,6 +31,9 @@ import {
   ManagerDashboardPage,
   ManagerMembersPage,
   ManagerMemberHistoryPage,
+  ManagerEventsPage,
+  ManagerEventDetailPage,
+  ManagerMediaPage,
   DashboardPage,
   UsersPage,
   AuditLogsPage,
@@ -65,6 +69,10 @@ const router = createBrowserRouter([
       {
         path: ROUTES.EVENT_DETAIL(),
         element: renderLazy(EventDetailPage),
+      },
+      {
+        path: ROUTES.MATCH_VIDEOS(),
+        element: renderLazy(MatchVideosPage),
       },
       {
         path: ROUTES.MEDIA,
@@ -246,6 +254,18 @@ const router = createBrowserRouter([
           {
             path: ROUTES.MANAGER_FINANCE,
             element: renderLazy(ManagerFinancePage),
+          },
+          {
+            path: ROUTES.MANAGER_EVENTS,
+            element: renderLazy(ManagerEventsPage),
+          },
+          {
+            path: ROUTES.MANAGER_MEDIA,
+            element: renderLazy(ManagerMediaPage),
+          },
+          {
+            path: ROUTES.MANAGER_EVENT_DETAIL(),
+            element: renderLazy(ManagerEventDetailPage),
           },
           {
             path: ROUTES.MANAGER_FINANCE_CAMPAIGN_DETAIL(),
